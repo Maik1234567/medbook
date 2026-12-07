@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass, fields
 class ClinicSettings:
     reminder_hours_before: int = 24      # за скільки годин надсилати нагадування
     booking_horizon_days: int = 30       # на скільки днів уперед можна записатися
-    max_active_appointments: int = 3     # ліміт активних записів одного пацієнта
+    max_active_appointments: int = 5     # ліміт активних записів одного пацієнта
     cancel_min_hours: int = 2            # пацієнт може скасувати не пізніше ніж за N год
     clinic_name: str = "MedBook"
     clinic_phone: str = "+380 32 000 00 00"

@@ -27,7 +27,7 @@ _load_dotenv(BASE_DIR / ".env")
 
 
 class Config:
-    SECRET_KEY = os.environ.get("MEDBOOK_SECRET_KEY", "dev-secret-change-me")
+    SECRET_KEY = os.environ.get("MEDBOOK_SECRET_KEY", "dev-only-secret-key-change-me-in-production")
     DATABASE = os.environ.get("MEDBOOK_DATABASE", str(BASE_DIR / "instance" / "medbook.db"))
     JWT_TTL_HOURS = int(os.environ.get("MEDBOOK_JWT_TTL_HOURS", "8"))
     REMINDER_INTERVAL_SECONDS = int(os.environ.get("MEDBOOK_REMINDER_INTERVAL", "300"))
@@ -42,5 +42,5 @@ class Config:
 
 class TestConfig(Config):
     TESTING = True
-    SECRET_KEY = "test-secret"
+    SECRET_KEY = "test-secret-key-with-enough-length-32b"
     REMINDER_INTERVAL_SECONDS = 0

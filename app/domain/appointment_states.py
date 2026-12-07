@@ -21,6 +21,8 @@ if TYPE_CHECKING:  # уникаємо циклічного імпорту під
     from .entities import Appointment
 
 CONFIRM, CANCEL, COMPLETE, NO_SHOW = "confirm", "cancel", "complete", "no_show"
+ACTION_LABELS = {CONFIRM: "підтвердити", CANCEL: "скасувати", COMPLETE: "завершити прийом",
+                 NO_SHOW: "позначити неявку"}
 
 STATUS_LABELS = {
     AppointmentStatus.SCHEDULED: "заплановано",
@@ -39,7 +41,7 @@ class AppointmentState(ABC):
 
     def _deny(self, action: str) -> None:
         raise InvalidTransitionError(
-            f"Неможливо виконати дію «{action}»: запис має статус «{STATUS_LABELS[self.status]}»",
+            f"Неможливо {ACTION_LABELS[action]}: запис має статус «{STATUS_LABELS[self.status]}»",
             {"status": self.status.value, "action": action},
         )
 

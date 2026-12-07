@@ -31,14 +31,14 @@ class ClinicAdminService:
     def create_specialization(self, name: str, description: str = "") -> Specialization:
         if self._specs.name_exists(name):
             raise ConflictError("Така спеціалізація вже існує", {"field": "name"})
-        spec = self._specs.add(Specialization(name=name, description=description))
+        spec = self._specs.add(Specialization(name=name, description=description or ""))
         return self._specs.get(spec.id)
 
     def update_specialization(self, spec_id: int, name: str, description: str = "") -> Specialization:
         self._require_spec(spec_id)
         if self._specs.name_exists(name, exclude_id=spec_id):
             raise ConflictError("Така спеціалізація вже існує", {"field": "name"})
-        self._specs.update(Specialization(id=spec_id, name=name, description=description))
+        self._specs.update(Specialization(id=spec_id, name=name, description=description or ""))
         return self._specs.get(spec_id)
 
     def delete_specialization(self, spec_id: int) -> None:
@@ -59,9 +59,9 @@ class ClinicAdminService:
             raise ConflictError("Користувач з таким e-mail уже існує", {"field": "email"})
         self._require_spec(data["specialization_id"])
         doctor = UserFactory.create(
-            Role.DOCTOR, full_name=data["full_name"], email=data["email"], phone=data.get("phone", ""),
+            Role.DOCTOR, full_name=data["full_name"], email=data["email"], phone=data.get("phone") or "",
             password_hash=self._hasher.hash(data["password"]), specialization_id=data["specialization_id"],
-            room=data.get("room", ""), bio=data.get("bio", ""),
+            room=data.get("room") or "", bio=data.get("bio") or "",
             experience_years=data.get("experience_years", 0), slot_minutes=data.get("slot_minutes", 30),
             working_hours=self._to_hours(data.get("working_hours") or []), created_at=self._clock.now())
         self._users.add(doctor)

@@ -177,7 +177,10 @@ def seed(c: Container, *, patients_count: int = 160, history_days: int = 150) ->
                     builder = (AppointmentBuilder().for_patient(patient.id).with_doctor(doctor).starting_at(start)
                                .with_reason(rng.choice(REASONS[spec]))
                                .created_at(max(patient.created_at, start - timedelta(days=rng.randint(1, 10)))))
-                    if start < now:
+                    if start < now and day_offset == 0 and rng.random() < 0.5:
+                        # частина сьогоднішніх прийомів ще не опрацьована лікарем — їх можна завершити в демо
+                        builder.with_status(AppointmentStatus.CONFIRMED)
+                    elif start < now:
                         roll = rng.random()
                         if roll < 0.80:
                             builder.with_status(AppointmentStatus.COMPLETED, rng.choice(NOTES[spec]))
@@ -197,6 +200,8 @@ def seed(c: Container, *, patients_count: int = 160, history_days: int = 150) ->
                         appt.cancelled_by = rng.choice(["patient", "patient", "admin"])
                     if appt.starts_at < now:
                         appt.reminder_sent_at = appt.starts_at - timedelta(hours=24)
+                    if appt.is_active and appt.starts_at < now:
+                        future_per_patient[patient.id] = future_per_patient.get(patient.id, 0) + 1
                     c.appointments.add(appt)
                     stats["appointments"] += 1
 

@@ -53,7 +53,7 @@ class CompleteIn(Schema):
 
 class SpecializationIn(Schema):
     name: str = Field(min_length=2, max_length=80)
-    description: str = Field(default="", max_length=500)
+    description: Optional[str] = Field(default="", max_length=500)
 
 
 class WorkingHoursIn(Schema):
@@ -65,11 +65,11 @@ class WorkingHoursIn(Schema):
 class DoctorCreateIn(Schema):
     full_name: str = Field(min_length=3, max_length=120)
     email: str = Field(pattern=EMAIL)
-    phone: str = Field(default="", max_length=20)
+    phone: Optional[str] = Field(default="", max_length=20)
     password: str = Field(min_length=6)
     specialization_id: int
-    room: str = Field(default="", max_length=20)
-    bio: str = Field(default="", max_length=2000)
+    room: Optional[str] = Field(default="", max_length=20)
+    bio: Optional[str] = Field(default="", max_length=2000)
     experience_years: int = Field(default=0, ge=0, le=70)
     slot_minutes: int = Field(default=30, ge=10, le=120)
     working_hours: Optional[List[WorkingHoursIn]] = None

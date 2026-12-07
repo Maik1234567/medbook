@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction LR
+    [*] --> scheduled : book() — пацієнт або адміністратор
+    scheduled --> confirmed : confirm() — лікар / адміністратор
+    scheduled --> cancelled : cancel()
+    confirmed --> cancelled : cancel()
+    scheduled --> completed : complete(notes)
+    confirmed --> completed : complete(notes)
+    scheduled --> no_show : mark_no_show()
+    confirmed --> no_show : mark_no_show()
+    completed --> [*]
+    cancelled --> [*]
+    no_show --> [*]
+
+    scheduled : Заплановано (ScheduledState)
+    confirmed : Підтверджено (ConfirmedState)
+    completed : Прийом відбувся (CompletedState)
+    cancelled : Скасовано (CancelledState)
+    no_show : Пацієнт не з'явився (NoShowState)

@@ -1,0 +1,5 @@
+{"theme": "base", "themeVariables": {"fontFamily": "DejaVu Sans, Arial, sans-serif", "fontSize": "15px",
+ "primaryColor": "#e3f2fd", "primaryBorderColor": "#2c6e8f", "primaryTextColor": "#102a43", "lineColor": "#455A64",
+ "actorBkg": "#e3f2fd", "actorBorder": "#2c6e8f", "noteBkgColor": "#fff8e1", "noteBorderColor": "#f0b429",
+ "activationBkgColor": "#bbdefb", "sequenceNumberColor": "#ffffff"},
+ "sequence": {"mirrorActors": false, "showSequenceNumbers": true, "actorMargin": 30, "messageMargin": 30, "boxMargin": 8}}

@@ -11,6 +11,7 @@ from datetime import date, datetime, time, timedelta
 from app.container import Container
 from app.domain.entities import Admin, Doctor, Patient, Specialization, WorkingHours
 from app.domain.enums import AppointmentStatus, ChannelPreference
+from app.domain.settings import ClinicSettings
 from app.services.booking import AppointmentBuilder
 
 DEMO_PASSWORDS = {"admin": "admin123", "doctor": "doctor123", "patient": "patient123"}
@@ -110,6 +111,8 @@ def seed(c: Container, *, patients_count: int = 160, history_days: int = 150) ->
 
     def pw(role: str) -> str:
         return c.hasher.hash(DEMO_PASSWORDS[role])
+
+    c.settings.save(ClinicSettings())  # значення налаштувань за замовчуванням
 
     # ---- адміністратор ------------------------------------------------------
     c.users.add(Admin(email="admin@medbook.ua", full_name="Адміністратор реєстратури", phone="+380322000000",

@@ -1,0 +1,66 @@
+"""«Сторонні» клієнти доставки з власними, несумісними з Notifier інтерфейсами.
+
+* Email-клієнти мають інтерфейс як у smtplib: ``sendmail(from, to, raw_message)``.
+* SMS-шлюз імітує HTTP API SMS-провайдера: ``post_message(payload) -> dict``.
+
+У режимі розробки повідомлення не відправляються назовні, а записуються в
+папку ``instance/outbox`` — так можна побачити, що саме отримав би пацієнт.
+"""
+from __future__ import annotations
+
+import json
+import smtplib
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Protocol
+
+
+class EmailClient(Protocol):
+    def sendmail(self, from_addr: str, to_addrs: list[str], msg: str) -> dict: ...
+
+
+class SmtpEmailClient:
+    """Реальна відправка через SMTP-сервер (якщо задано MEDBOOK_SMTP_HOST)."""
+
+    def __init__(self, host: str, port: int, user: str = "", password: str = "") -> None:
+        self.host, self.port, self.user, self.password = host, port, user, password
+
+    def sendmail(self, from_addr: str, to_addrs: list[str], msg: str) -> dict:
+        with smtplib.SMTP(self.host, self.port, timeout=10) as smtp:
+            smtp.starttls()
+            if self.user:
+                smtp.login(self.user, self.password)
+            return smtp.sendmail(from_addr, to_addrs, msg.encode("utf-8"))
+
+
+class OutboxEmailClient:
+    """Dev-заглушка SMTP: зберігає лист у файл .eml."""
+
+    def __init__(self, outbox_dir: str) -> None:
+        self.dir = Path(outbox_dir) / "email"
+
+    def sendmail(self, from_addr: str, to_addrs: list[str], msg: str) -> dict:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        name = f"{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}.eml"
+        (self.dir / name).write_text(msg, encoding="utf-8")
+        return {}
+
+
+class SmsGatewayClient:
+    """Імітація HTTP API SMS-провайдера (формат запиту як у TurboSMS)."""
+
+    def __init__(self, outbox_dir: str) -> None:
+        self.log_file = Path(outbox_dir) / "sms.log"
+
+    def post_message(self, payload: dict) -> dict:
+        recipients = payload.get("recipients") or []
+        text = (payload.get("sms") or {}).get("text", "")
+        if not recipients or not text:
+            return {"response_code": 406, "response_status": "REQUIRED_FIELDS_MISSING"}
+        self.log_file.parent.mkdir(parents=True, exist_ok=True)
+        with self.log_file.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"at": datetime.now().isoformat(timespec="seconds"), **payload},
+                                ensure_ascii=False) + "\n")
+        return {"response_code": 0, "response_status": "OK",
+                "response_result": [{"phone": r, "message_id": uuid.uuid4().hex} for r in recipients]}

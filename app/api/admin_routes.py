@@ -8,8 +8,8 @@ from app.domain.errors import ValidationError
 from app.infrastructure.repositories import AppointmentFilter
 
 from .blueprint import api
-from .schemas import (DoctorCreateIn, DoctorUpdateIn, PatientPatchIn, SettingsIn, SpecializationIn,
-                      WorkingHoursIn, parse)
+from .schemas import (DoctorCreateIn, DoctorUpdateIn, PatientAdminCreateIn, PatientAdminUpdateIn, PatientPatchIn,
+                      SettingsIn, SpecializationIn, WorkingHoursIn, parse)
 from .security import auth_required, container, current_user
 from .serializers import (appointment_to_dict, doctor_to_dict, notification_to_dict, specialization_to_dict,
                           user_to_dict)
@@ -104,6 +104,21 @@ def admin_working_hours(doctor_id: int):
 @admin_only
 def admin_patients():
     return jsonify([user_to_dict(p) for p in container().patients.list_patients(request.args.get("q", ""))])
+
+
+@api.post("/admin/patients")
+@admin_only
+def admin_create_patient():
+    dto = parse(PatientAdminCreateIn, json_body())
+    patient, temporary_password = container().admin.create_patient(dto.model_dump())
+    return jsonify({**user_to_dict(patient), "temporary_password": temporary_password}), 201
+
+
+@api.put("/admin/patients/<int:patient_id>")
+@admin_only
+def admin_update_patient(patient_id: int):
+    dto = parse(PatientAdminUpdateIn, json_body())
+    return jsonify(user_to_dict(container().admin.update_patient(patient_id, dto.model_dump(exclude_unset=True))))
 
 
 @api.patch("/admin/patients/<int:patient_id>")

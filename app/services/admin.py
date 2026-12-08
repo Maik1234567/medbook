@@ -1,12 +1,13 @@
 """Сервіс адміністрування клініки: лікарі, спеціалізації, пацієнти, налаштування."""
 from __future__ import annotations
 
+import secrets
 from datetime import datetime, time, timedelta
 from typing import Optional
 
 from app.domain.clock import Clock
 from app.domain.entities import Doctor, Patient, Specialization, WorkingHours
-from app.domain.enums import Role
+from app.domain.enums import ChannelPreference, Role
 from app.domain.errors import ConflictError, NotFoundError, ValidationError
 from app.domain.factories import UserFactory
 from app.domain.settings import ClinicSettings
@@ -114,6 +115,43 @@ class ClinicAdminService:
         return result
 
     # ------------------------------------------------------------- пацієнти
+    def create_patient(self, data: dict) -> tuple[Patient, Optional[str]]:
+        """Реєструє пацієнта від імені реєстратури. Якщо пароль не задано, генерує
+        тимчасовий і повертає його, щоб передати пацієнту."""
+        if self._users.email_exists(data["email"]):
+            raise ConflictError("Користувач з таким e-mail уже існує", {"field": "email"})
+        self._check_birth_date(data.get("birth_date"))
+        temporary = None if data.get("password") else secrets.token_urlsafe(6)
+        patient = UserFactory.create(
+            Role.PATIENT, full_name=data["full_name"], email=data["email"], phone=data["phone"],
+            password_hash=self._hasher.hash(data.get("password") or temporary),
+            birth_date=data.get("birth_date"),
+            preferred_channel=ChannelPreference(data.get("preferred_channel") or "sms"),
+            created_at=self._clock.now())
+        self._users.add(patient)
+        return self._patients.get_patient(patient.id), temporary
+
+    def update_patient(self, patient_id: int, data: dict) -> Patient:
+        patient = self._patients.get_patient(patient_id)
+        if patient is None:
+            raise NotFoundError("Пацієнта не знайдено")
+        if data.get("email") and self._users.email_exists(data["email"], exclude_id=patient_id):
+            raise ConflictError("Користувач з таким e-mail уже існує", {"field": "email"})
+        if "birth_date" in data:
+            self._check_birth_date(data["birth_date"])
+            patient.birth_date = data["birth_date"]
+        for key in ("full_name", "email", "phone", "is_active"):
+            if data.get(key) is not None:
+                setattr(patient, key, data[key])
+        if data.get("preferred_channel"):
+            patient.preferred_channel = ChannelPreference(data["preferred_channel"])
+        self._users.update(patient)
+        return self._patients.get_patient(patient_id)
+
+    def _check_birth_date(self, birth_date) -> None:
+        if birth_date and birth_date > self._clock.today():
+            raise ValidationError("Дата народження не може бути в майбутньому", {"field": "birth_date"})
+
     def set_patient_active(self, patient_id: int, active: bool) -> Patient:
         patient = self._patients.get_patient(patient_id)
         if patient is None:

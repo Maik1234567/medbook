@@ -147,3 +147,20 @@ def test_token_expires_by_application_clock(client, world, login, clock):
     clock.moment = clock.moment + timedelta(hours=9)  # TTL у тестах — 8 год
     resp = client.get("/api/v1/auth/me", headers=headers)
     assert resp.status_code == 401 and "Сесія завершилась" in resp.get_json()["error"]["message"]
+
+
+def test_admin_registers_and_edits_patient(client, world, login):
+    admin = login("admin@test.ua")
+    created = client.post("/api/v1/admin/patients", headers=admin, json={
+        "full_name": "Телефонний Пацієнт", "email": "phone@test.ua", "phone": "+380631112233"})
+    assert created.status_code == 201
+    body = created.get_json()
+    assert body["preferred_channel"] == "sms" and len(body["temporary_password"]) >= 6
+    assert client.post("/api/v1/auth/login", json={"email": "phone@test.ua",
+                                                   "password": body["temporary_password"]}).status_code == 200
+    updated = client.put(f"/api/v1/admin/patients/{body['id']}", headers=admin,
+                         json={"phone": "+380671234567", "birth_date": "1985-03-03"}).get_json()
+    assert updated["phone"] == "+380671234567" and updated["birth_date"] == "1985-03-03"
+    dup = client.post("/api/v1/admin/patients", headers=admin, json={
+        "full_name": "Дубль", "email": "pat@test.ua", "phone": "+380631112233"})
+    assert dup.status_code == 409

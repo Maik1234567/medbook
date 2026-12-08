@@ -92,6 +92,25 @@ class PatientPatchIn(Schema):
     is_active: bool
 
 
+class PatientAdminCreateIn(Schema):
+    """Реєстрація пацієнта адміністратором (наприклад, коли пацієнт телефонує до клініки)."""
+    full_name: str = Field(min_length=3, max_length=120)
+    email: str = Field(pattern=EMAIL, max_length=120)
+    phone: str = Field(pattern=PHONE)
+    birth_date: Optional[date] = None
+    preferred_channel: Literal["email", "sms", "both"] = "sms"
+    password: Optional[str] = Field(default=None, min_length=6, max_length=128)
+
+
+class PatientAdminUpdateIn(Schema):
+    full_name: Optional[str] = Field(default=None, min_length=3, max_length=120)
+    email: Optional[str] = Field(default=None, pattern=EMAIL, max_length=120)
+    phone: Optional[str] = Field(default=None, pattern=PHONE)
+    birth_date: Optional[date] = None
+    preferred_channel: Optional[Literal["email", "sms", "both"]] = None
+    is_active: Optional[bool] = None
+
+
 class SettingsIn(Schema):
     reminder_hours_before: Optional[int] = Field(default=None, ge=1, le=168)
     booking_horizon_days: Optional[int] = Field(default=None, ge=1, le=365)

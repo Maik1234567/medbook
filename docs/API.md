@@ -113,7 +113,7 @@
 
 | Метод | Шлях | Параметри | Відповідь |
 |---|---|---|---|
-| GET | `/clinic` | — | `{clinic_name, clinic_phone, clinic_address}` |
+| GET | `/clinic` | — | `{clinic_name, clinic_phone, clinic_address, booking_horizon_days}` |
 | GET | `/specializations` | — | `[Specialization]` |
 | GET | `/doctors` | `specialization_id`, `q` | `[Doctor]` (лише активні) |
 | GET | `/doctors/{id}` | — | Doctor |
@@ -150,7 +150,8 @@
 | GET, POST | `/admin/doctors` | `full_name, email, phone, password, specialization_id, room, bio, experience_years, slot_minutes, working_hours?` | `[Doctor]` (усі) / 201 Doctor |
 | GET, PUT, DELETE | `/admin/doctors/{id}` | ті самі поля (без `password`) + `is_active` | Doctor / 204 (деактивація) |
 | PUT | `/admin/doctors/{id}/working-hours` | `[{weekday, start, end}]` | Doctor |
-| GET | `/admin/patients` | `q` | `[User]` |
+| GET, POST | `/admin/patients` | `q` / `full_name, email, phone, birth_date?, preferred_channel?, password?` | `[User]` / 201 User + `temporary_password` (якщо пароль не задано) |
+| PUT | `/admin/patients/{id}` | `full_name, email, phone, birth_date, preferred_channel, is_active` | User |
 | PATCH | `/admin/patients/{id}` | `is_active` | User |
 | GET | `/admin/appointments` | `status, doctor_id, patient_id, from, to` | `[Appointment]` |
 | GET | `/admin/notifications` | `channel` | `[Notification]` (останні 300) |

@@ -26,7 +26,7 @@ MedBook — веб-застосунок для онлайн-запису пац�
 
 **Адміністратор**
 - дашборд зі статистикою;
-- керування лікарями (включно з графіком роботи), спеціалізаціями, пацієнтами;
+- керування лікарями (включно з графіком роботи), спеціалізаціями, пацієнтами (реєстрація пацієнта реєстратурою, редагування, блокування);
 - керування записами: перегляд з фільтрами, запис пацієнта на прийом, зміна статусу;
 - журнал сповіщень і журнал подій (аудит), ручний запуск нагадувань;
 - налаштування клініки (за скільки годин нагадувати, горизонт запису, ліміти);
@@ -45,20 +45,21 @@ MedBook — веб-застосунок для онлайн-запису пац�
 | Бекенд | Python 3.10+, Flask 3 (REST API, Blueprints), pydantic 2 (валідація DTO), PyJWT (автентифікація), Werkzeug (хешування паролів PBKDF2) |
 | База даних | SQLite 3 (зовнішні ключі, частковий унікальний індекс від подвійного бронювання, WAL) |
 | Фронтенд | HTML5, CSS3, JavaScript (ES-модулі), власні SVG-графіки — без фреймворків і збирання |
-| Тести | pytest (52 тести: модульні для патернів + інтеграційні для REST API) |
+| Тести | pytest (54 тести: модульні для патернів + інтеграційні для REST API) |
 | CI | GitHub Actions (pytest на Python 3.10 і 3.12) |
 | Документація | Graphviz, Mermaid, matplotlib (UML-діаграми) |
 
 ## Швидкий старт
 
-Потрібен **Python 3.10 або новіший** (`python3 --version`). На macOS його можна встановити з
-[python.org](https://www.python.org/downloads/) або командою `brew install python@3.12`.
+Потрібен **Python 3.10 або новіший** (`python3 --version`). Системний `python3` на macOS зазвичай
+версії 3.9 — встановіть новішу з [python.org](https://www.python.org/downloads/) або командою
+`brew install python@3.12` і створюйте віртуальне середовище саме нею: `python3.12 -m venv .venv`.
 
 ```bash
 git clone https://github.com/Maik1234567/medbook.git
 cd medbook
 
-python3 -m venv .venv
+python3 -m venv .venv              # або python3.12 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
@@ -105,7 +106,7 @@ FLASK_DEBUG=1 python run.py              # режим розробки з авт
 | `MEDBOOK_REMINDER_INTERVAL` | `300` | як часто (с) фоновий планувальник перевіряє нагадування; `0` — вимкнути |
 | `MEDBOOK_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD` | — | реальний SMTP для e-mail; без нього листи зберігаються в `instance/outbox/email/*.eml` |
 
-SMS у навчальному проєкті імітуються: запити до «SMS-провайдера» записуються в `instance/outbox/sms.log`.
+SMS-провайдер у навчальному проєкті емулюється (незалежно від SMTP): запити до нього записуються в `instance/outbox/sms.log`. Для реальних SMS достатньо написати адаптер до API провайдера.
 
 ## Архітектура
 
@@ -140,7 +141,7 @@ docs/                      API.md, UML-діаграми, скріншоти
 | Патерн | Де застосовано | Навіщо |
 |---|---|---|
 | **Singleton** | `Database`, `EventBus` (метаклас `SingletonMeta`) — `app/infrastructure/database.py`, `app/events/event_bus.py` | одна точка доступу до БД і одна шина подій на процес |
-| **Factory Method** | `NotifierCreator` і його підкласи, `NotifierFactory` — `app/notifications/factory.py`; `UserFactory`, `ReportFactory` | створення нотифікаторів / користувачів / звітів без залежності від конкретних класів |
+| **Factory Method** | `NotifierCreator` і його підкласи (`create_notifier()`), реєстр `NotifierFactory` — `app/notifications/factory.py` | створення нотифікаторів каналів без залежності від конкретних класів (поряд — прості фабрики `UserFactory`, `ReportFactory`) |
 | **Builder** | `AppointmentBuilder` — `app/services/booking/builder.py` | покрокове створення коректного запису на прийом |
 | **Adapter** | `EmailNotifierAdapter`, `SmsNotifierAdapter` — `app/notifications/adapters.py` | приведення SMTP-клієнта та API SMS-провайдера до спільного інтерфейсу `Notifier` |
 | **Decorator** | `RetryNotifierDecorator`, `LoggingNotifierDecorator`, `PersistingNotifierDecorator` — `app/notifications/decorators.py` | повтори, логування та журналювання доставки без зміни нотифікаторів |
@@ -152,7 +153,7 @@ docs/                      API.md, UML-діаграми, скріншоти
 | **Chain of Responsibility** | `BookingValidator` і 8 правил — `app/services/booking/validators.py` | послідовна перевірка правил запису; нове правило — новий клас |
 
 Також застосовано: **Repository**, **Service Layer**, **Dependency Injection / Composition Root**, **DTO**,
-**Application Factory** (Flask), принципи **SOLID** і **GRASP** (Information Expert, Creator, Controller,
+**Simple Factory** (`UserFactory`, `ReportFactory`), **Application Factory** (Flask), принципи **SOLID** і **GRASP** (Information Expert, Creator, Controller,
 Low Coupling, High Cohesion, Polymorphism, Pure Fabrication, Indirection, Protected Variations).
 
 Детальні діаграми: [docs/diagrams](docs/diagrams/README.md).

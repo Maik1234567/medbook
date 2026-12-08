@@ -16,7 +16,7 @@
 </g>
 <g id="clust2" class="cluster">
 <title>cluster_domain</title>
-<path fill="none" stroke="#90a4ae" stroke-dasharray="5,2" d="M644.5,-1072C644.5,-1072 1048.5,-1072 1048.5,-1072 1054.5,-1072 1060.5,-1078 1060.5,-1084 1060.5,-1084 1060.5,-1304 1060.5,-1304 1060.5,-1310 1054.5,-1316 1048.5,-1316 1048.5,-1316 644.5,-1316 644.5,-1316 638.5,-1316 632.5,-1310 632.5,-1304 632.5,-1304 632.5,-1084 632.5,-1084 632.5,-1078 638.5,-1072 644.5,-1072"/>
+<path fill="none" stroke="#90a4ae" stroke-dasharray="5,2" d="M645.5,-1072C645.5,-1072 1047.5,-1072 1047.5,-1072 1053.5,-1072 1059.5,-1078 1059.5,-1084 1059.5,-1084 1059.5,-1304 1059.5,-1304 1059.5,-1310 1053.5,-1316 1047.5,-1316 1047.5,-1316 645.5,-1316 645.5,-1316 639.5,-1316 633.5,-1310 633.5,-1304 633.5,-1304 633.5,-1084 633.5,-1084 633.5,-1078 639.5,-1072 645.5,-1072"/>
 <text text-anchor="start" x="752" y="-1080.9" font-family="DejaVu Sans" font-weight="bold" font-size="12.00">domain — доменна модель</text>
 </g>
 <g id="clust3" class="cluster">
@@ -93,68 +93,68 @@
 <!-- Patient&#45;&gt;User -->
 <g id="edge7" class="edge">
 <title>Patient&#45;&gt;User</title>
-<path fill="none" stroke="#455a64" d="M846.43,-1224.25C856.83,-1234.25 870.11,-1247.03 881.63,-1258.12"/>
-<polygon fill="none" stroke="#455a64" points="879.04,-1260.97 889.64,-1265.82 884.38,-1255.42 879.04,-1260.97"/>
+<path fill="none" stroke="#455a64" d="M847.43,-1224.25C857.83,-1234.25 871.11,-1247.03 882.63,-1258.12"/>
+<polygon fill="none" stroke="#455a64" points="880.04,-1260.97 890.64,-1265.82 885.38,-1255.42 880.04,-1260.97"/>
 </g>
 <!-- Doctor&#45;&gt;User -->
 <g id="edge8" class="edge">
 <title>Doctor&#45;&gt;User</title>
-<path fill="none" stroke="#455a64" d="M780.71,-1221.96C803.74,-1232.71 835.7,-1247.73 870.16,-1264.41"/>
-<polygon fill="none" stroke="#455a64" points="868.85,-1268.06 880.43,-1269.4 872.22,-1261.13 868.85,-1268.06"/>
+<path fill="none" stroke="#455a64" d="M781.71,-1221.96C804.74,-1232.71 836.7,-1247.73 871.16,-1264.41"/>
+<polygon fill="none" stroke="#455a64" points="869.85,-1268.06 881.43,-1269.4 873.22,-1261.13 869.85,-1268.06"/>
 </g>
 <!-- Doctor&#45;&gt;WorkingHours -->
 <g id="edge10" class="edge">
 <title>Doctor&#45;&gt;WorkingHours</title>
-<path fill="none" stroke="#455a64" d="M771.59,-1233.59C780.88,-1244.28 791.32,-1256.31 799.58,-1265.82"/>
-<polygon fill="#455a64" stroke="#455a64" points="771.35,-1233.31 764.39,-1231.4 763.48,-1224.25 770.43,-1226.16 771.35,-1233.31"/>
-<text text-anchor="middle" x="791.5" y="-1243.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">0..7</text>
+<path fill="none" stroke="#455a64" d="M772.59,-1233.59C781.88,-1244.28 792.32,-1256.31 800.58,-1265.82"/>
+<polygon fill="#455a64" stroke="#455a64" points="772.35,-1233.31 765.39,-1231.4 764.48,-1224.25 771.43,-1226.16 772.35,-1233.31"/>
+<text text-anchor="middle" x="792.5" y="-1243.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">0..7</text>
 </g>
 <!-- Doctor&#45;&gt;Specialization -->
 <g id="edge11" class="edge">
 <title>Doctor&#45;&gt;Specialization</title>
-<path fill="none" stroke="#455a64" d="M736.93,-1224.25C729.88,-1234.74 720.8,-1248.28 713.12,-1259.72"/>
-<polygon fill="#455a64" stroke="#455a64" points="709.03,-1265.82 710.31,-1258.25 710.98,-1262.91 712.93,-1260.01 712.93,-1260.01 712.93,-1260.01 710.98,-1262.91 715.54,-1261.76 709.03,-1265.82 709.03,-1265.82"/>
-<text text-anchor="middle" x="727" y="-1243.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">1</text>
+<path fill="none" stroke="#455a64" d="M737.93,-1224.25C730.88,-1234.74 721.8,-1248.28 714.12,-1259.72"/>
+<polygon fill="#455a64" stroke="#455a64" points="710.03,-1265.82 711.31,-1258.25 711.98,-1262.91 713.93,-1260.01 713.93,-1260.01 713.93,-1260.01 711.98,-1262.91 716.54,-1261.76 710.03,-1265.82 710.03,-1265.82"/>
+<text text-anchor="middle" x="728" y="-1243.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">1</text>
 </g>
 <!-- Admin&#45;&gt;User -->
 <g id="edge9" class="edge">
 <title>Admin&#45;&gt;User</title>
-<path fill="none" stroke="#455a64" d="M907.5,-1224.25C907.5,-1233.19 907.5,-1244.34 907.5,-1254.51"/>
-<polygon fill="none" stroke="#455a64" points="903.65,-1254.82 907.5,-1265.82 911.35,-1254.82 903.65,-1254.82"/>
+<path fill="none" stroke="#455a64" d="M908.5,-1224.25C908.5,-1233.19 908.5,-1244.34 908.5,-1254.51"/>
+<polygon fill="none" stroke="#455a64" points="904.65,-1254.82 908.5,-1265.82 912.35,-1254.82 904.65,-1254.82"/>
 </g>
 <!-- Appointment&#45;&gt;AppointmentState -->
 <g id="edge70" class="edge">
 <title>Appointment&#45;&gt;AppointmentState</title>
-<path fill="none" stroke="#455a64" d="M938.39,-1145.21C934.63,-1146.31 930.87,-1147.33 927.2,-1148.2 803.42,-1177.59 767.64,-1157.89 643.3,-1184.8 568.73,-1200.94 553.11,-1216.29 479.2,-1235.2 425.53,-1248.93 364.12,-1261.44 317.93,-1270.21"/>
-<polygon fill="#455a64" stroke="#455a64" points="310.94,-1271.53 317.23,-1267.14 314.38,-1270.88 317.82,-1270.23 317.82,-1270.23 317.82,-1270.23 314.38,-1270.88 318.4,-1273.33 310.94,-1271.53 310.94,-1271.53"/>
-<text text-anchor="middle" x="610.56" y="-1192.46" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">state</text>
+<path fill="none" stroke="#455a64" d="M939.39,-1145.21C935.63,-1146.31 931.87,-1147.33 928.2,-1148.2 804.42,-1177.59 768.67,-1158 644.3,-1184.8 569.3,-1200.96 553.54,-1216.24 479.2,-1235.2 425.52,-1248.89 364.1,-1261.39 317.92,-1270.18"/>
+<polygon fill="#455a64" stroke="#455a64" points="310.93,-1271.5 317.22,-1267.11 314.37,-1270.85 317.81,-1270.2 317.81,-1270.2 317.81,-1270.2 314.37,-1270.85 318.4,-1273.3 310.93,-1271.5 310.93,-1271.5"/>
+<text text-anchor="middle" x="609.13" y="-1193.05" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">state</text>
 </g>
 <!-- Appointment&#45;&gt;Patient -->
 <g id="edge12" class="edge">
 <title>Appointment&#45;&gt;Patient</title>
-<path fill="none" stroke="#455a64" d="M950.22,-1146.05C925.7,-1157.93 893.63,-1173.46 868.57,-1185.6"/>
-<polygon fill="#455a64" stroke="#455a64" points="862.03,-1188.76 866.96,-1182.88 865.18,-1187.24 868.33,-1185.71 868.33,-1185.71 868.33,-1185.71 865.18,-1187.24 869.7,-1188.55 862.03,-1188.76 862.03,-1188.76"/>
-<text text-anchor="middle" x="926" y="-1164.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">patient</text>
+<path fill="none" stroke="#455a64" d="M951.22,-1146.05C926.7,-1157.93 894.63,-1173.46 869.57,-1185.6"/>
+<polygon fill="#455a64" stroke="#455a64" points="863.03,-1188.76 867.96,-1182.88 866.18,-1187.24 869.33,-1185.71 869.33,-1185.71 869.33,-1185.71 866.18,-1187.24 870.7,-1188.55 863.03,-1188.76 863.03,-1188.76"/>
+<text text-anchor="middle" x="927" y="-1164.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">patient</text>
 </g>
 <!-- Appointment&#45;&gt;Doctor -->
 <g id="edge13" class="edge">
 <title>Appointment&#45;&gt;Doctor</title>
-<path fill="none" stroke="#455a64" d="M938.36,-1143.91C936.05,-1144.62 933.75,-1145.32 931.5,-1146 868.19,-1165.05 850.54,-1164.15 788.5,-1187 788.18,-1187.12 787.86,-1187.24 787.53,-1187.36"/>
-<polygon fill="#455a64" stroke="#455a64" points="780.65,-1190.07 786.01,-1184.57 783.91,-1188.79 787.16,-1187.5 787.16,-1187.5 787.16,-1187.5 783.91,-1188.79 788.32,-1190.44 780.65,-1190.07 780.65,-1190.07"/>
-<text text-anchor="middle" x="884" y="-1164.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">doctor</text>
+<path fill="none" stroke="#455a64" d="M939.36,-1143.91C937.05,-1144.62 934.75,-1145.32 932.5,-1146 869.19,-1165.05 851.54,-1164.15 789.5,-1187 789.18,-1187.12 788.86,-1187.24 788.53,-1187.36"/>
+<polygon fill="#455a64" stroke="#455a64" points="781.65,-1190.07 787.01,-1184.57 784.91,-1188.79 788.16,-1187.5 788.16,-1187.5 788.16,-1187.5 784.91,-1188.79 789.32,-1190.44 781.65,-1190.07 781.65,-1190.07"/>
+<text text-anchor="middle" x="885" y="-1164.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">doctor</text>
 </g>
 <!-- UserFactory&#45;&gt;User -->
 <g id="edge14" class="edge">
 <title>UserFactory&#45;&gt;User</title>
-<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M977.7,-1225.01C964.59,-1235.84 947.81,-1249.7 933.94,-1261.16"/>
-<polygon fill="#455a64" stroke="#455a64" points="928.2,-1265.9 931.59,-1259.01 930.9,-1263.67 933.6,-1261.44 933.6,-1261.44 933.6,-1261.44 930.9,-1263.67 935.6,-1263.87 928.2,-1265.9 928.2,-1265.9"/>
-<text text-anchor="middle" x="972.5" y="-1243.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">«create»</text>
+<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M977.93,-1225.01C964.97,-1235.84 948.37,-1249.7 934.66,-1261.16"/>
+<polygon fill="#455a64" stroke="#455a64" points="928.97,-1265.9 932.33,-1259 931.66,-1263.66 934.35,-1261.42 934.35,-1261.42 934.35,-1261.42 931.66,-1263.66 936.36,-1263.84 928.97,-1265.9 928.97,-1265.9"/>
+<text text-anchor="middle" x="973.5" y="-1243.2" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">«create»</text>
 </g>
 <!-- SystemClock&#45;&gt;Clock -->
 <g id="edge15" class="edge">
 <title>SystemClock&#45;&gt;Clock</title>
-<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M715.74,-1145.09C708.94,-1154.96 700.26,-1167.58 692.61,-1178.69"/>
-<polygon fill="none" stroke="#455a64" points="689.29,-1176.72 686.23,-1187.96 695.64,-1181.08 689.29,-1176.72"/>
+<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M716.74,-1145.09C709.94,-1154.96 701.26,-1167.58 693.61,-1178.69"/>
+<polygon fill="none" stroke="#455a64" points="690.29,-1176.72 687.23,-1187.96 696.64,-1181.08 690.29,-1176.72"/>
 </g>
 <!-- EventBus&#45;&gt;EventSubscriber -->
 <g id="edge16" class="edge">
@@ -221,8 +221,8 @@
 <!-- BookingFacade&#45;&gt;Clock -->
 <g id="edge80" class="edge">
 <title>BookingFacade&#45;&gt;Clock</title>
-<path fill="none" stroke="#455a64" d="M388.07,-832.26C399.65,-846.39 414.33,-866.56 422.7,-886.8 430.19,-904.9 421.8,-912.56 430.3,-930.2 483.47,-1040.54 593.76,-1140.15 645.95,-1183.32"/>
-<polygon fill="#455a64" stroke="#455a64" points="651.42,-1187.82 644.01,-1185.81 648.71,-1185.6 646.01,-1183.37 646.01,-1183.37 646.01,-1183.37 648.71,-1185.6 648.01,-1180.94 651.42,-1187.82 651.42,-1187.82"/>
+<path fill="none" stroke="#455a64" d="M388.07,-832.26C399.65,-846.39 414.33,-866.56 422.7,-886.8 430.19,-904.9 421.78,-912.57 430.3,-930.2 483.68,-1040.69 594.43,-1140.22 646.83,-1183.35"/>
+<polygon fill="#455a64" stroke="#455a64" points="652.32,-1187.84 644.91,-1185.85 649.61,-1185.62 646.9,-1183.41 646.9,-1183.41 646.9,-1183.41 649.61,-1185.62 648.89,-1180.97 652.32,-1187.84 652.32,-1187.84"/>
 </g>
 <!-- BookingFacade&#45;&gt;EventBus -->
 <g id="edge78" class="edge">
@@ -266,9 +266,9 @@
 <!-- AppointmentBuilder&#45;&gt;Appointment -->
 <g id="edge81" class="edge">
 <title>AppointmentBuilder&#45;&gt;Appointment</title>
-<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M544.24,-927.05C634.02,-967.55 843.4,-1062 938.7,-1104.99"/>
-<polygon fill="#455a64" stroke="#455a64" points="945.36,-1107.99 937.69,-1107.99 942.17,-1106.55 938.98,-1105.11 938.98,-1105.11 938.98,-1105.11 942.17,-1106.55 940.28,-1102.24 945.36,-1107.99 945.36,-1107.99"/>
-<text text-anchor="middle" x="727.71" y="-1019.68" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">«create»</text>
+<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M544.32,-927.05C634.38,-967.59 844.52,-1062.19 939.89,-1105.12"/>
+<polygon fill="#455a64" stroke="#455a64" points="946.28,-1107.99 938.6,-1107.99 943.08,-1106.56 939.89,-1105.12 939.89,-1105.12 939.89,-1105.12 943.08,-1106.56 941.19,-1102.25 946.28,-1107.99 946.28,-1107.99"/>
+<text text-anchor="middle" x="727.99" y="-1019.58" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">«create»</text>
 </g>
 <!-- BookingValidator&#45;&gt;BookingValidator -->
 <g id="edge27" class="edge">
@@ -286,14 +286,14 @@
 <!-- AppointmentPolicy&#45;&gt;Appointment -->
 <g id="edge82" class="edge">
 <title>AppointmentPolicy&#45;&gt;Appointment</title>
-<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M315.12,-926.03C459.44,-967.32 810.13,-1068.1 927.2,-1105.8 928.55,-1106.23 929.91,-1106.68 931.28,-1107.13"/>
-<polygon fill="#455a64" stroke="#455a64" points="938.21,-1109.43 930.57,-1110.21 934.89,-1108.33 931.57,-1107.22 931.57,-1107.22 931.57,-1107.22 934.89,-1108.33 932.56,-1104.23 938.21,-1109.43 938.21,-1109.43"/>
+<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M315.21,-926.02C459.75,-967.31 810.96,-1068.07 928.2,-1105.8 929.55,-1106.23 930.91,-1106.68 932.28,-1107.13"/>
+<polygon fill="#455a64" stroke="#455a64" points="939.21,-1109.43 931.57,-1110.21 935.89,-1108.33 932.57,-1107.22 932.57,-1107.22 932.57,-1107.22 935.89,-1108.33 933.56,-1104.23 939.21,-1109.43 939.21,-1109.43"/>
 </g>
 <!-- SlotService&#45;&gt;Doctor -->
 <g id="edge83" class="edge">
 <title>SlotService&#45;&gt;Doctor</title>
-<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M392.33,-926.12C433.31,-968.38 540.5,-1075.38 643.3,-1148.2 655.14,-1156.58 685.21,-1172.94 710.18,-1186.12"/>
-<polygon fill="#455a64" stroke="#455a64" points="716.4,-1189.4 708.74,-1188.92 713.31,-1187.77 710.21,-1186.14 710.21,-1186.14 710.21,-1186.14 713.31,-1187.77 711.68,-1183.35 716.4,-1189.4 716.4,-1189.4"/>
+<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M392.4,-926.12C433.57,-968.36 541.22,-1075.33 644.3,-1148.2 656.14,-1156.57 686.21,-1172.93 711.18,-1186.11"/>
+<polygon fill="#455a64" stroke="#455a64" points="717.41,-1189.39 709.75,-1188.92 714.31,-1187.76 711.21,-1186.13 711.21,-1186.13 711.21,-1186.13 714.31,-1187.76 712.68,-1183.34 717.41,-1189.39 717.41,-1189.39"/>
 </g>
 <!-- Validators&#45;&gt;BookingValidator -->
 <g id="edge29" class="edge">
@@ -618,8 +618,8 @@
 <!-- UserRepository&#45;&gt;UserFactory -->
 <g id="edge91" class="edge">
 <title>UserRepository&#45;&gt;UserFactory</title>
-<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M1266.55,-145.39C1226.28,-204.8 1106.96,-390.89 1066.8,-565.8 1063.7,-579.31 1060.71,-776.34 1074.3,-830.2 1079.17,-849.49 1089.66,-850.93 1094.2,-870.3 1098.71,-889.51 1094.61,-894.97 1094.2,-914.7 1093.42,-952.28 1097.6,-962.25 1090.7,-999.2 1077.78,-1068.42 1071.7,-1086.48 1039.7,-1149.2 1034.06,-1160.25 1026.48,-1171.57 1019.42,-1181.18"/>
-<polygon fill="#455a64" stroke="#455a64" points="1015.11,-1186.91 1016.79,-1179.42 1017.21,-1184.11 1019.31,-1181.31 1019.31,-1181.31 1019.31,-1181.31 1017.21,-1184.11 1021.83,-1183.21 1015.11,-1186.91 1015.11,-1186.91"/>
+<path fill="none" stroke="#455a64" stroke-dasharray="5,2" d="M1266.55,-145.39C1226.28,-204.8 1106.96,-390.89 1066.8,-565.8 1063.7,-579.31 1060.71,-776.34 1074.3,-830.2 1079.17,-849.49 1089.66,-850.93 1094.2,-870.3 1098.71,-889.51 1094.61,-894.97 1094.2,-914.7 1093.42,-952.28 1097.49,-962.23 1090.7,-999.2 1078.01,-1068.32 1072.82,-1086.7 1040.7,-1149.2 1034.98,-1160.33 1027.22,-1171.67 1019.98,-1181.26"/>
+<polygon fill="#455a64" stroke="#455a64" points="1015.56,-1186.99 1017.34,-1179.52 1017.7,-1184.21 1019.84,-1181.44 1019.84,-1181.44 1019.84,-1181.44 1017.7,-1184.21 1022.33,-1183.37 1015.56,-1186.99 1015.56,-1186.99"/>
 <text text-anchor="middle" x="1053.18" y="-668.35" font-family="DejaVu Sans Condensed" font-size="8.50" fill="#37474f">«use»</text>
 </g>
 <!-- UserRepository&#45;&gt;BaseRepository -->
@@ -743,103 +743,103 @@
 <!-- User -->
 <g id="node8" class="node">
 <title>User</title>
-<polygon fill="white" stroke="transparent" points="889,-1272 889,-1296 926,-1296 926,-1272 889,-1272"/>
-<polygon fill="#ffffff" stroke="transparent" points="890.5,-1273 890.5,-1295 925.5,-1295 925.5,-1273 890.5,-1273"/>
-<polygon fill="none" stroke="#37474f" points="890.5,-1273 890.5,-1295 925.5,-1295 925.5,-1273 890.5,-1273"/>
-<text text-anchor="start" x="895.5" y="-1282.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-style="italic" font-size="10.50">User</text>
-<polygon fill="none" stroke="#37474f" points="889,-1272 889,-1296 926,-1296 926,-1272 889,-1272"/>
+<polygon fill="white" stroke="transparent" points="890,-1272 890,-1296 927,-1296 927,-1272 890,-1272"/>
+<polygon fill="#ffffff" stroke="transparent" points="891.5,-1273 891.5,-1295 926.5,-1295 926.5,-1273 891.5,-1273"/>
+<polygon fill="none" stroke="#37474f" points="891.5,-1273 891.5,-1295 926.5,-1295 926.5,-1273 891.5,-1273"/>
+<text text-anchor="start" x="896.5" y="-1282.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-style="italic" font-size="10.50">User</text>
+<polygon fill="none" stroke="#37474f" points="890,-1272 890,-1296 927,-1296 927,-1272 890,-1272"/>
 </g>
 <!-- Patient -->
 <g id="node9" class="node">
 <title>Patient</title>
-<polygon fill="white" stroke="transparent" points="803,-1194 803,-1218 854,-1218 854,-1194 803,-1194"/>
-<polygon fill="#ffffff" stroke="transparent" points="804.5,-1195 804.5,-1217 853.5,-1217 853.5,-1195 804.5,-1195"/>
-<polygon fill="none" stroke="#37474f" points="804.5,-1195 804.5,-1217 853.5,-1217 853.5,-1195 804.5,-1195"/>
-<text text-anchor="start" x="809.5" y="-1204.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Patient</text>
-<polygon fill="none" stroke="#37474f" points="803,-1194 803,-1218 854,-1218 854,-1194 803,-1194"/>
+<polygon fill="white" stroke="transparent" points="804,-1194 804,-1218 855,-1218 855,-1194 804,-1194"/>
+<polygon fill="#ffffff" stroke="transparent" points="805.5,-1195 805.5,-1217 854.5,-1217 854.5,-1195 805.5,-1195"/>
+<polygon fill="none" stroke="#37474f" points="805.5,-1195 805.5,-1217 854.5,-1217 854.5,-1195 805.5,-1195"/>
+<text text-anchor="start" x="810.5" y="-1204.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Patient</text>
+<polygon fill="none" stroke="#37474f" points="804,-1194 804,-1218 855,-1218 855,-1194 804,-1194"/>
 </g>
 <!-- Doctor -->
 <g id="node10" class="node">
 <title>Doctor</title>
-<polygon fill="white" stroke="transparent" points="724.5,-1194 724.5,-1218 772.5,-1218 772.5,-1194 724.5,-1194"/>
-<polygon fill="#ffffff" stroke="transparent" points="725.5,-1195 725.5,-1217 771.5,-1217 771.5,-1195 725.5,-1195"/>
-<polygon fill="none" stroke="#37474f" points="725.5,-1195 725.5,-1217 771.5,-1217 771.5,-1195 725.5,-1195"/>
-<text text-anchor="start" x="730.5" y="-1204.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Doctor</text>
-<polygon fill="none" stroke="#37474f" points="724.5,-1194 724.5,-1218 772.5,-1218 772.5,-1194 724.5,-1194"/>
+<polygon fill="white" stroke="transparent" points="725.5,-1194 725.5,-1218 773.5,-1218 773.5,-1194 725.5,-1194"/>
+<polygon fill="#ffffff" stroke="transparent" points="726.5,-1195 726.5,-1217 772.5,-1217 772.5,-1195 726.5,-1195"/>
+<polygon fill="none" stroke="#37474f" points="726.5,-1195 726.5,-1217 772.5,-1217 772.5,-1195 726.5,-1195"/>
+<text text-anchor="start" x="731.5" y="-1204.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Doctor</text>
+<polygon fill="none" stroke="#37474f" points="725.5,-1194 725.5,-1218 773.5,-1218 773.5,-1194 725.5,-1194"/>
 </g>
 <!-- Admin -->
 <g id="node11" class="node">
 <title>Admin</title>
-<polygon fill="white" stroke="transparent" points="884.5,-1194 884.5,-1218 930.5,-1218 930.5,-1194 884.5,-1194"/>
-<polygon fill="#ffffff" stroke="transparent" points="885.5,-1195 885.5,-1217 929.5,-1217 929.5,-1195 885.5,-1195"/>
-<polygon fill="none" stroke="#37474f" points="885.5,-1195 885.5,-1217 929.5,-1217 929.5,-1195 885.5,-1195"/>
-<text text-anchor="start" x="890.5" y="-1204.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Admin</text>
-<polygon fill="none" stroke="#37474f" points="884.5,-1194 884.5,-1218 930.5,-1218 930.5,-1194 884.5,-1194"/>
+<polygon fill="white" stroke="transparent" points="885.5,-1194 885.5,-1218 931.5,-1218 931.5,-1194 885.5,-1194"/>
+<polygon fill="#ffffff" stroke="transparent" points="886.5,-1195 886.5,-1217 930.5,-1217 930.5,-1195 886.5,-1195"/>
+<polygon fill="none" stroke="#37474f" points="886.5,-1195 886.5,-1217 930.5,-1217 930.5,-1195 886.5,-1195"/>
+<text text-anchor="start" x="891.5" y="-1204.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Admin</text>
+<polygon fill="none" stroke="#37474f" points="885.5,-1194 885.5,-1218 931.5,-1218 931.5,-1194 885.5,-1194"/>
 </g>
 <!-- WorkingHours -->
 <g id="node12" class="node">
 <title>WorkingHours</title>
-<polygon fill="white" stroke="transparent" points="770.5,-1272 770.5,-1296 858.5,-1296 858.5,-1272 770.5,-1272"/>
-<polygon fill="#ffffff" stroke="transparent" points="771.5,-1273 771.5,-1295 857.5,-1295 857.5,-1273 771.5,-1273"/>
-<polygon fill="none" stroke="#37474f" points="771.5,-1273 771.5,-1295 857.5,-1295 857.5,-1273 771.5,-1273"/>
-<text text-anchor="start" x="776.5" y="-1282.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">WorkingHours</text>
-<polygon fill="none" stroke="#37474f" points="770.5,-1272 770.5,-1296 858.5,-1296 858.5,-1272 770.5,-1272"/>
+<polygon fill="white" stroke="transparent" points="771.5,-1272 771.5,-1296 859.5,-1296 859.5,-1272 771.5,-1272"/>
+<polygon fill="#ffffff" stroke="transparent" points="772.5,-1273 772.5,-1295 858.5,-1295 858.5,-1273 772.5,-1273"/>
+<polygon fill="none" stroke="#37474f" points="772.5,-1273 772.5,-1295 858.5,-1295 858.5,-1273 772.5,-1273"/>
+<text text-anchor="start" x="777.5" y="-1282.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">WorkingHours</text>
+<polygon fill="none" stroke="#37474f" points="771.5,-1272 771.5,-1296 859.5,-1296 859.5,-1272 771.5,-1272"/>
 </g>
 <!-- Specialization -->
 <g id="node13" class="node">
 <title>Specialization</title>
-<polygon fill="white" stroke="transparent" points="655,-1272 655,-1296 740,-1296 740,-1272 655,-1272"/>
-<polygon fill="#ffffff" stroke="transparent" points="656.5,-1273 656.5,-1295 739.5,-1295 739.5,-1273 656.5,-1273"/>
-<polygon fill="none" stroke="#37474f" points="656.5,-1273 656.5,-1295 739.5,-1295 739.5,-1273 656.5,-1273"/>
-<text text-anchor="start" x="661.5" y="-1282.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Specialization</text>
-<polygon fill="none" stroke="#37474f" points="655,-1272 655,-1296 740,-1296 740,-1272 655,-1272"/>
+<polygon fill="white" stroke="transparent" points="656,-1272 656,-1296 741,-1296 741,-1272 656,-1272"/>
+<polygon fill="#ffffff" stroke="transparent" points="657.5,-1273 657.5,-1295 740.5,-1295 740.5,-1273 657.5,-1273"/>
+<polygon fill="none" stroke="#37474f" points="657.5,-1273 657.5,-1295 740.5,-1295 740.5,-1273 657.5,-1273"/>
+<text text-anchor="start" x="662.5" y="-1282.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Specialization</text>
+<polygon fill="none" stroke="#37474f" points="656,-1272 656,-1296 741,-1296 741,-1272 656,-1272"/>
 </g>
 <!-- Appointment -->
 <g id="node14" class="node">
 <title>Appointment</title>
-<polygon fill="white" stroke="transparent" points="946.5,-1112 946.5,-1142 1028.5,-1142 1028.5,-1112 946.5,-1112"/>
-<polygon fill="#fff176" stroke="transparent" points="947.5,-1113 947.5,-1141 1027.5,-1141 1027.5,-1113 947.5,-1113"/>
-<polygon fill="none" stroke="#37474f" points="947.5,-1113 947.5,-1141 1027.5,-1141 1027.5,-1113 947.5,-1113"/>
-<text text-anchor="start" x="973" y="-1130.6" font-family="DejaVu Sans Condensed" font-size="8.00">«State»</text>
-<text text-anchor="start" x="952.5" y="-1120.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Appointment</text>
-<polygon fill="none" stroke="#37474f" points="946.5,-1112 946.5,-1142 1028.5,-1142 1028.5,-1112 946.5,-1112"/>
+<polygon fill="white" stroke="transparent" points="947.5,-1112 947.5,-1142 1029.5,-1142 1029.5,-1112 947.5,-1112"/>
+<polygon fill="#fff176" stroke="transparent" points="948.5,-1113 948.5,-1141 1028.5,-1141 1028.5,-1113 948.5,-1113"/>
+<polygon fill="none" stroke="#37474f" points="948.5,-1113 948.5,-1141 1028.5,-1141 1028.5,-1113 948.5,-1113"/>
+<text text-anchor="start" x="974" y="-1130.6" font-family="DejaVu Sans Condensed" font-size="8.00">«State»</text>
+<text text-anchor="start" x="953.5" y="-1120.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Appointment</text>
+<polygon fill="none" stroke="#37474f" points="947.5,-1112 947.5,-1142 1029.5,-1142 1029.5,-1112 947.5,-1112"/>
 </g>
 <!-- UserFactory -->
 <g id="node15" class="node">
 <title>UserFactory</title>
-<polygon fill="white" stroke="transparent" points="960.5,-1191 960.5,-1221 1038.5,-1221 1038.5,-1191 960.5,-1191"/>
-<polygon fill="#bcaaa4" stroke="transparent" points="961.5,-1192 961.5,-1220 1037.5,-1220 1037.5,-1192 961.5,-1192"/>
-<polygon fill="none" stroke="#37474f" points="961.5,-1192 961.5,-1220 1037.5,-1220 1037.5,-1192 961.5,-1192"/>
-<text text-anchor="start" x="966.5" y="-1209.6" font-family="DejaVu Sans Condensed" font-size="8.00">«Factory Method»</text>
+<polygon fill="white" stroke="transparent" points="961.5,-1191 961.5,-1221 1037.5,-1221 1037.5,-1191 961.5,-1191"/>
+<polygon fill="#e8ddd8" stroke="transparent" points="962.5,-1192 962.5,-1220 1036.5,-1220 1036.5,-1192 962.5,-1192"/>
+<polygon fill="none" stroke="#37474f" points="962.5,-1192 962.5,-1220 1036.5,-1220 1036.5,-1192 962.5,-1192"/>
+<text text-anchor="start" x="968" y="-1209.6" font-family="DejaVu Sans Condensed" font-size="8.00">«Simple Factory»</text>
 <text text-anchor="start" x="967.5" y="-1199.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">UserFactory</text>
-<polygon fill="none" stroke="#37474f" points="960.5,-1191 960.5,-1221 1038.5,-1221 1038.5,-1191 960.5,-1191"/>
+<polygon fill="none" stroke="#37474f" points="961.5,-1191 961.5,-1221 1037.5,-1221 1037.5,-1191 961.5,-1191"/>
 </g>
 <!-- ClinicSettings -->
 <g id="node16" class="node">
 <title>ClinicSettings</title>
-<polygon fill="white" stroke="transparent" points="831,-1115 831,-1139 916,-1139 916,-1115 831,-1115"/>
-<polygon fill="#ffffff" stroke="transparent" points="832.5,-1116 832.5,-1138 915.5,-1138 915.5,-1116 832.5,-1116"/>
-<polygon fill="none" stroke="#37474f" points="832.5,-1116 832.5,-1138 915.5,-1138 915.5,-1116 832.5,-1116"/>
-<text text-anchor="start" x="837.5" y="-1125.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">ClinicSettings</text>
-<polygon fill="none" stroke="#37474f" points="831,-1115 831,-1139 916,-1139 916,-1115 831,-1115"/>
+<polygon fill="white" stroke="transparent" points="832,-1115 832,-1139 917,-1139 917,-1115 832,-1115"/>
+<polygon fill="#ffffff" stroke="transparent" points="833.5,-1116 833.5,-1138 916.5,-1138 916.5,-1116 833.5,-1116"/>
+<polygon fill="none" stroke="#37474f" points="833.5,-1116 833.5,-1138 916.5,-1138 916.5,-1116 833.5,-1116"/>
+<text text-anchor="start" x="838.5" y="-1125.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">ClinicSettings</text>
+<polygon fill="none" stroke="#37474f" points="832,-1115 832,-1139 917,-1139 917,-1115 832,-1115"/>
 </g>
 <!-- Clock -->
 <g id="node17" class="node">
 <title>Clock</title>
-<polygon fill="white" stroke="transparent" points="654.5,-1194 654.5,-1218 694.5,-1218 694.5,-1194 654.5,-1194"/>
-<polygon fill="#ffffff" stroke="transparent" points="655.5,-1195 655.5,-1217 693.5,-1217 693.5,-1195 655.5,-1195"/>
-<polygon fill="none" stroke="#37474f" points="655.5,-1195 655.5,-1217 693.5,-1217 693.5,-1195 655.5,-1195"/>
-<text text-anchor="start" x="660.5" y="-1204.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-style="italic" font-size="10.50">Clock</text>
-<polygon fill="none" stroke="#37474f" points="654.5,-1194 654.5,-1218 694.5,-1218 694.5,-1194 654.5,-1194"/>
+<polygon fill="white" stroke="transparent" points="655.5,-1194 655.5,-1218 695.5,-1218 695.5,-1194 655.5,-1194"/>
+<polygon fill="#ffffff" stroke="transparent" points="656.5,-1195 656.5,-1217 694.5,-1217 694.5,-1195 656.5,-1195"/>
+<polygon fill="none" stroke="#37474f" points="656.5,-1195 656.5,-1217 694.5,-1217 694.5,-1195 656.5,-1195"/>
+<text text-anchor="start" x="661.5" y="-1204.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-style="italic" font-size="10.50">Clock</text>
+<polygon fill="none" stroke="#37474f" points="655.5,-1194 655.5,-1218 695.5,-1218 695.5,-1194 655.5,-1194"/>
 </g>
 <!-- SystemClock -->
 <g id="node18" class="node">
 <title>SystemClock</title>
-<polygon fill="white" stroke="transparent" points="654.5,-1115 654.5,-1139 800.5,-1139 800.5,-1115 654.5,-1115"/>
-<polygon fill="#ffffff" stroke="transparent" points="655.5,-1116 655.5,-1138 799.5,-1138 799.5,-1116 655.5,-1116"/>
-<polygon fill="none" stroke="#37474f" points="655.5,-1116 655.5,-1138 799.5,-1138 799.5,-1116 655.5,-1116"/>
-<text text-anchor="start" x="660.5" y="-1125.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">SystemClock / FixedClock</text>
-<polygon fill="none" stroke="#37474f" points="654.5,-1115 654.5,-1139 800.5,-1139 800.5,-1115 654.5,-1115"/>
+<polygon fill="white" stroke="transparent" points="655.5,-1115 655.5,-1139 801.5,-1139 801.5,-1115 655.5,-1115"/>
+<polygon fill="#ffffff" stroke="transparent" points="656.5,-1116 656.5,-1138 800.5,-1138 800.5,-1116 656.5,-1116"/>
+<polygon fill="none" stroke="#37474f" points="656.5,-1116 656.5,-1138 800.5,-1138 800.5,-1116 656.5,-1116"/>
+<text text-anchor="start" x="661.5" y="-1125.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">SystemClock / FixedClock</text>
+<polygon fill="none" stroke="#37474f" points="655.5,-1115 655.5,-1139 801.5,-1139 801.5,-1115 655.5,-1115"/>
 </g>
 <!-- EventBus -->
 <g id="node19" class="node">
@@ -1165,9 +1165,9 @@
 <g id="node50" class="node">
 <title>ReportFactory</title>
 <polygon fill="white" stroke="transparent" points="876,-483 876,-513 964,-513 964,-483 876,-483"/>
-<polygon fill="#bcaaa4" stroke="transparent" points="877,-484 877,-512 963,-512 963,-484 877,-484"/>
+<polygon fill="#e8ddd8" stroke="transparent" points="877,-484 877,-512 963,-512 963,-484 877,-484"/>
 <polygon fill="none" stroke="#37474f" points="877,-484 877,-512 963,-512 963,-484 877,-484"/>
-<text text-anchor="start" x="887" y="-501.6" font-family="DejaVu Sans Condensed" font-size="8.00">«Factory Method»</text>
+<text text-anchor="start" x="888.5" y="-501.6" font-family="DejaVu Sans Condensed" font-size="8.00">«Simple Factory»</text>
 <text text-anchor="start" x="882" y="-491.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">ReportFactory</text>
 <polygon fill="none" stroke="#37474f" points="876,-483 876,-513 964,-513 964,-483 876,-483"/>
 </g>
@@ -1461,44 +1461,47 @@
 <!-- legend -->
 <g id="node80" class="node">
 <title>legend</title>
-<text text-anchor="start" x="1550.5" y="-310.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Позначення патернів</text>
-<polygon fill="#f48fb1" stroke="transparent" points="1539,-285 1539,-301 1561,-301 1561,-285 1539,-285"/>
-<text text-anchor="start" x="1548" y="-290.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-290.6" font-family="DejaVu Sans Condensed" font-size="10.50">Singleton</text>
-<polygon fill="#bcaaa4" stroke="transparent" points="1539,-266 1539,-282 1561,-282 1561,-266 1539,-266"/>
-<text text-anchor="start" x="1548" y="-271.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-271.6" font-family="DejaVu Sans Condensed" font-size="10.50">Factory Method</text>
-<polygon fill="#ffb74d" stroke="transparent" points="1539,-247 1539,-263 1561,-263 1561,-247 1539,-247"/>
-<text text-anchor="start" x="1548" y="-252.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-252.6" font-family="DejaVu Sans Condensed" font-size="10.50">Builder</text>
-<polygon fill="#81d4fa" stroke="transparent" points="1539,-228 1539,-244 1561,-244 1561,-228 1539,-228"/>
-<text text-anchor="start" x="1548" y="-233.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-233.6" font-family="DejaVu Sans Condensed" font-size="10.50">Adapter</text>
-<polygon fill="#b39ddb" stroke="transparent" points="1539,-209 1539,-225 1561,-225 1561,-209 1539,-209"/>
-<text text-anchor="start" x="1548" y="-214.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-214.6" font-family="DejaVu Sans Condensed" font-size="10.50">Decorator</text>
-<polygon fill="#ef9a9a" stroke="transparent" points="1539,-190 1539,-206 1561,-206 1561,-190 1539,-190"/>
-<text text-anchor="start" x="1548" y="-195.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-195.6" font-family="DejaVu Sans Condensed" font-size="10.50">Facade</text>
-<polygon fill="#a5d6a7" stroke="transparent" points="1539,-171 1539,-187 1561,-187 1561,-171 1539,-171"/>
-<text text-anchor="start" x="1548" y="-176.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-176.6" font-family="DejaVu Sans Condensed" font-size="10.50">Observer</text>
-<polygon fill="#fff176" stroke="transparent" points="1539,-152 1539,-168 1561,-168 1561,-152 1539,-152"/>
-<text text-anchor="start" x="1548" y="-157.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-157.6" font-family="DejaVu Sans Condensed" font-size="10.50">State</text>
-<polygon fill="#80cbc4" stroke="transparent" points="1539,-133 1539,-149 1561,-149 1561,-133 1539,-133"/>
-<text text-anchor="start" x="1548" y="-138.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-138.6" font-family="DejaVu Sans Condensed" font-size="10.50">Strategy</text>
-<polygon fill="#dce775" stroke="transparent" points="1539,-114 1539,-130 1561,-130 1561,-114 1539,-114"/>
-<text text-anchor="start" x="1548" y="-119.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-119.6" font-family="DejaVu Sans Condensed" font-size="10.50">Template Method</text>
-<polygon fill="#9fa8da" stroke="transparent" points="1539,-95 1539,-111 1561,-111 1561,-95 1539,-95"/>
-<text text-anchor="start" x="1548" y="-100.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-100.6" font-family="DejaVu Sans Condensed" font-size="10.50">Chain of Responsibility</text>
-<polygon fill="#cfd8dc" stroke="transparent" points="1539,-76 1539,-92 1561,-92 1561,-76 1539,-76"/>
-<text text-anchor="start" x="1548" y="-81.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
-<text text-anchor="start" x="1566" y="-81.6" font-family="DejaVu Sans Condensed" font-size="10.50">Repository (не GoF)</text>
-<polygon fill="none" stroke="#37474f" points="1535,-72 1535,-324 1683,-324 1683,-72 1535,-72"/>
+<text text-anchor="start" x="1550.5" y="-319.6" font-family="DejaVu Sans Condensed" font-weight="bold" font-size="10.50">Позначення патернів</text>
+<polygon fill="#f48fb1" stroke="transparent" points="1537,-294 1537,-310 1559,-310 1559,-294 1537,-294"/>
+<text text-anchor="start" x="1546" y="-299.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-299.6" font-family="DejaVu Sans Condensed" font-size="10.50">Singleton</text>
+<polygon fill="#bcaaa4" stroke="transparent" points="1537,-275 1537,-291 1559,-291 1559,-275 1537,-275"/>
+<text text-anchor="start" x="1546" y="-280.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-280.6" font-family="DejaVu Sans Condensed" font-size="10.50">Factory Method</text>
+<polygon fill="#e8ddd8" stroke="transparent" points="1537,-256 1537,-272 1559,-272 1559,-256 1537,-256"/>
+<text text-anchor="start" x="1546" y="-261.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-261.6" font-family="DejaVu Sans Condensed" font-size="10.50">Simple Factory (не GoF)</text>
+<polygon fill="#ffb74d" stroke="transparent" points="1537,-237 1537,-253 1559,-253 1559,-237 1537,-237"/>
+<text text-anchor="start" x="1546" y="-242.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-242.6" font-family="DejaVu Sans Condensed" font-size="10.50">Builder</text>
+<polygon fill="#81d4fa" stroke="transparent" points="1537,-218 1537,-234 1559,-234 1559,-218 1537,-218"/>
+<text text-anchor="start" x="1546" y="-223.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-223.6" font-family="DejaVu Sans Condensed" font-size="10.50">Adapter</text>
+<polygon fill="#b39ddb" stroke="transparent" points="1537,-199 1537,-215 1559,-215 1559,-199 1537,-199"/>
+<text text-anchor="start" x="1546" y="-204.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-204.6" font-family="DejaVu Sans Condensed" font-size="10.50">Decorator</text>
+<polygon fill="#ef9a9a" stroke="transparent" points="1537,-180 1537,-196 1559,-196 1559,-180 1537,-180"/>
+<text text-anchor="start" x="1546" y="-185.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-185.6" font-family="DejaVu Sans Condensed" font-size="10.50">Facade</text>
+<polygon fill="#a5d6a7" stroke="transparent" points="1537,-161 1537,-177 1559,-177 1559,-161 1537,-161"/>
+<text text-anchor="start" x="1546" y="-166.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-166.6" font-family="DejaVu Sans Condensed" font-size="10.50">Observer</text>
+<polygon fill="#fff176" stroke="transparent" points="1537,-142 1537,-158 1559,-158 1559,-142 1537,-142"/>
+<text text-anchor="start" x="1546" y="-147.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-147.6" font-family="DejaVu Sans Condensed" font-size="10.50">State</text>
+<polygon fill="#80cbc4" stroke="transparent" points="1537,-123 1537,-139 1559,-139 1559,-123 1537,-123"/>
+<text text-anchor="start" x="1546" y="-128.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-128.6" font-family="DejaVu Sans Condensed" font-size="10.50">Strategy</text>
+<polygon fill="#dce775" stroke="transparent" points="1537,-104 1537,-120 1559,-120 1559,-104 1537,-104"/>
+<text text-anchor="start" x="1546" y="-109.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-109.6" font-family="DejaVu Sans Condensed" font-size="10.50">Template Method</text>
+<polygon fill="#9fa8da" stroke="transparent" points="1537,-85 1537,-101 1559,-101 1559,-85 1537,-85"/>
+<text text-anchor="start" x="1546" y="-90.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-90.6" font-family="DejaVu Sans Condensed" font-size="10.50">Chain of Responsibility</text>
+<polygon fill="#cfd8dc" stroke="transparent" points="1537,-66 1537,-82 1559,-82 1559,-66 1537,-66"/>
+<text text-anchor="start" x="1546" y="-71.6" font-family="DejaVu Sans Condensed" font-size="10.50"> </text>
+<text text-anchor="start" x="1564" y="-71.6" font-family="DejaVu Sans Condensed" font-size="10.50">Repository (не GoF)</text>
+<polygon fill="none" stroke="#37474f" points="1533,-62.5 1533,-333.5 1685,-333.5 1685,-62.5 1533,-62.5"/>
 </g>
 </g>
 </svg>

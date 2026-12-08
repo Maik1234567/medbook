@@ -16,6 +16,7 @@ OUT = Path(__file__).resolve().parent.parent
 PATTERNS = {
     "singleton": ("Singleton", "#F48FB1"),
     "factory": ("Factory Method", "#BCAAA4"),
+    "simplefactory": ("Simple Factory (не GoF)", "#E8DDD8"),
     "builder": ("Builder", "#FFB74D"),
     "adapter": ("Adapter", "#81D4FA"),
     "decorator": ("Decorator", "#B39DDB"),
@@ -61,7 +62,7 @@ cls("Appointment", "Appointment", ("state",), "",
      "status: AppointmentStatus", "reason: str", "doctor_notes: str"),
     ("state: AppointmentState", "confirm()", "cancel(by: Role)", "complete(notes)", "mark_no_show()",
      "transition_to(status)"), "domain")
-cls("UserFactory", "UserFactory", ("factory",), "", ("_registry: dict[Role, type]",),
+cls("UserFactory", "UserFactory", ("simplefactory",), "", ("_registry: dict[Role, type]",),
     ("create(role, **fields): User", "register(role, cls)"), "domain")
 cls("ClinicSettings", "ClinicSettings", (), "", ("reminder_hours_before", "booking_horizon_days",
                                                  "max_active_appointments", "cancel_min_hours"), (), "domain")
@@ -150,7 +151,7 @@ cls("NotifierFactory", "NotifierFactory", ("factory",), "", ("_creators: dict", 
     ("register(channel, creator)", "get(channel): Notifier"), "notifications")
 
 # ---------------------------------------------------------------- reports
-cls("ReportFactory", "ReportFactory", ("factory",), "", ("_builders: dict",),
+cls("ReportFactory", "ReportFactory", ("simplefactory",), "", ("_builders: dict",),
     ("create(slug): ReportTemplate", "available(): list"), "reports")
 cls("ReportTemplate", "ReportTemplate", ("template",), "abstract", ("slug: str", "title: str"),
     ("generate(params): ReportResult", "validate(params)", "fetch(params) {abstract}",

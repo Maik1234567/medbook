@@ -126,7 +126,6 @@ dep("appts", "check", "«include»", dx=0.6, dy=-0.12)
 dep("book", "send", "«include»", label_pos=0.62)
 dep("remind", "send", "«include»", dx=0.6, dy=-0.12)
 dep("search", "browse", "«extend»")
-dep("noshow", "complete", "«extend»", dx=0.55, dy=-0.12)
 dep("csv", "reports", "«extend»", dx=0.55, dy=-0.12)
 
 fig.savefig("../use_cases.png", dpi=220, facecolor="white", bbox_inches="tight", pad_inches=0.08)

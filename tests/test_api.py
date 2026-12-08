@@ -138,3 +138,12 @@ def test_profile_update(client, world, login):
 def test_unknown_api_route_is_json_404(client):
     resp = client.get("/api/v1/does-not-exist")
     assert resp.status_code == 404 and error_code(resp) == "not_found"
+
+
+def test_token_expires_by_application_clock(client, world, login, clock):
+    from datetime import timedelta
+    headers = login("pat@test.ua")
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
+    clock.moment = clock.moment + timedelta(hours=9)  # TTL у тестах — 8 год
+    resp = client.get("/api/v1/auth/me", headers=headers)
+    assert resp.status_code == 401 and "Сесія завершилась" in resp.get_json()["error"]["message"]

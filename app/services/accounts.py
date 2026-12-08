@@ -38,11 +38,14 @@ class TokenService:
 
     def decode(self, token: str) -> int:
         try:
-            payload = jwt.decode(token, self._secret, algorithms=["HS256"])
-        except jwt.ExpiredSignatureError as exc:
-            raise AuthenticationError("Сесія завершилась, увійдіть знову") from exc
+            # Строк дії перевіряємо самі за годинником застосунку (Clock), а не за системним часом:
+            # так поведінка однакова в робочому режимі й у тестах із «замороженим» часом.
+            payload = jwt.decode(token, self._secret, algorithms=["HS256"],
+                                 options={"verify_exp": False, "verify_iat": False, "require": ["exp", "sub"]})
         except jwt.InvalidTokenError as exc:
             raise AuthenticationError("Недійсний токен доступу") from exc
+        if int(payload["exp"]) <= int(self._clock.now().timestamp()):
+            raise AuthenticationError("Сесія завершилась, увійдіть знову")
         return int(payload["sub"])
 
 

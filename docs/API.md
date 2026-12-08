@@ -135,7 +135,7 @@
 |---|---|---|---|---|
 | POST | `/appointments` | пацієнт, адмін | `doctor_id, starts_at, reason`; адмін додає `patient_id` | 201 Appointment |
 | GET | `/appointments/{id}` | власник, лікар, адмін | — | Appointment |
-| POST | `/appointments/{id}/cancel` | пацієнт, лікар, адмін | `reason?` | Appointment |
+| POST | `/appointments/{id}/cancel` | пацієнт, лікар, адмін | — | Appointment |
 | POST | `/appointments/{id}/confirm` | лікар, адмін | — | Appointment |
 | POST | `/appointments/{id}/complete` | лікар, адмін | `notes?` | Appointment |
 | POST | `/appointments/{id}/no-show` | лікар, адмін | — | Appointment |

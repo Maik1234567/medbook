@@ -1,4 +1,3 @@
-// Вхід у систему (JWT) + підказка з демо-акаунтами.
 import { api } from '../api.js';
 import { auth, homeFor } from '../store.js';
 import { h, icon, toast, ROLE_LABELS } from '../ui.js';
@@ -13,7 +12,7 @@ export default async function login({ navigate }) {
   const email = h('input', { class: 'input', type: 'email', name: 'email', required: true, autocomplete: 'username', placeholder: 'you@example.com' });
   const password = h('input', { class: 'input', type: 'password', name: 'password', required: true, autocomplete: 'current-password', placeholder: '••••••••' });
   const error = h('div', { class: 'form-error', role: 'alert' });
-  const submit = h('button', { type: 'submit', class: 'btn btn-primary btn-lg btn-block' }, 'Увійти');
+  const submit = h('button', { type: 'submit', class: 'btn btn-primary btn-lg btn-block' }, 'Sign in');
 
   const form = h('form', {
     class: 'stack',
@@ -22,15 +21,14 @@ export default async function login({ navigate }) {
       e.preventDefault();
       error.textContent = '';
       if (!email.value.trim() || !password.value) {
-        error.textContent = 'Вкажіть email і пароль';
+        error.textContent = 'Enter your email and password';
         return;
       }
       submit.disabled = true;
       try {
         const { token, user } = await api.post('/auth/login', { email: email.value.trim(), password: password.value });
         auth.setSession(token, user);
-        const parts = user.full_name.trim().split(/\s+/);
-        toast(`Вітаємо, ${parts.length === 3 ? parts[1] : user.full_name}!`);
+        toast(`Welcome, ${user.full_name.trim().split(/\s+/)[0]}!`);
         navigate(auth.takeRedirect() || homeFor(user.role));
       } catch (err) {
         error.textContent = err.message;
@@ -40,12 +38,12 @@ export default async function login({ navigate }) {
     },
   },
   h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Email'), email),
-  h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Пароль'), password),
+  h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Password'), password),
   error,
   submit);
 
   const demo = h('div', { class: 'demo-box' },
-    h('div', { class: 'demo-title' }, icon('info', 16), 'Демо-акаунти (натисніть, щоб заповнити)'),
+    h('div', { class: 'demo-title' }, icon('info', 16), 'Demo accounts (click to fill in)'),
     DEMO.map(([role, mail, pass]) => h('button', {
       type: 'button',
       class: 'demo-row',
@@ -56,9 +54,9 @@ export default async function login({ navigate }) {
     h('div', { class: 'auth-card card' },
       h('div', { class: 'auth-head' },
         h('span', { class: 'auth-icon' }, icon('user', 26)),
-        h('h1', {}, 'Вхід до кабінету'),
-        h('p', { class: 'muted' }, 'Пацієнти, лікарі та адміністратори входять через одну форму')),
+        h('h1', {}, 'Sign in'),
+        h('p', { class: 'muted' }, 'Patients, doctors and administrators all sign in with the same form')),
       form,
-      h('p', { class: 'auth-switch muted' }, 'Ще немає акаунта? ', h('a', { href: '#/register' }, 'Зареєструватися')),
+      h('p', { class: 'auth-switch muted' }, "Don't have an account? ", h('a', { href: '#/register' }, 'Sign up')),
       demo));
 }

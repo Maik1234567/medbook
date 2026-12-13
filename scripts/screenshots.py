@@ -1,8 +1,8 @@
-"""Знімки екрана інтерфейсу MedBook для звіту та README.
+"""Screenshots of the MedBook interface for the report and the README.
 
-Перед запуском:  flask --app run seed  і  python run.py  (сервер на http://127.0.0.1:8000)
-Запуск:          python scripts/screenshots.py  [base_url]  [out_dir]
-Потрібен Playwright:  pip install playwright && playwright install chromium
+Before running:  flask --app run seed  and  python run.py  (server at http://127.0.0.1:8000)
+Run:             python scripts/screenshots.py  [base_url]  [out_dir]
+Requires Playwright:  pip install playwright && playwright install chromium
 """
 from __future__ import annotations
 
@@ -41,17 +41,15 @@ def login(page: Page, email: str, password: str) -> None:
 def main() -> None:
     with sync_playwright() as p:
         kwargs = {"executable_path": CHROME} if Path(CHROME).exists() else {}
-        # українська локаль для полів дати/часу (дд.мм.рррр, 24 год)
-        browser = p.chromium.launch(args=["--lang=uk-UA"], env={"LANGUAGE": "uk", "LANG": "uk_UA.UTF-8"}, **kwargs)
+        browser = p.chromium.launch(args=["--lang=en-GB"], env={"LANGUAGE": "en", "LANG": "en_GB.UTF-8"}, **kwargs)
         def fresh_page() -> Page:
-            """Окремий контекст браузера для кожної ролі — чисте сховище сесії."""
+            """A separate browser context for each role: clean session storage."""
             ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1.5,
-                                      locale="uk-UA", timezone_id="Europe/Kyiv")
+                                      locale="en-GB", timezone_id="Europe/Kyiv")
             return ctx.new_page()
 
         page = fresh_page()
 
-        # ---------------- гість
         go(page, "/")
         shot(page, "01_home")
         go(page, "/doctors")
@@ -61,19 +59,18 @@ def main() -> None:
         go(page, "/register")
         shot(page, "10_register")
 
-        # ---------------- пацієнт
         page = fresh_page()
         login(page, "patient@medbook.ua", "patient123")
         go(page, "/doctors")
-        page.locator(".doctor-card", has_text="Мельник").first.click()
+        page.locator(".doctor-card", has_text="Melnyk").first.click()
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(800)
         free = page.locator(".slot-grid button:not([disabled])")
         free.nth(min(1, free.count() - 1)).click()
-        page.fill("textarea", "Кашель і температура третій день")
+        page.fill("textarea", "Cough and fever for the third day")
         page.wait_for_timeout(300)
         shot(page, "03_doctor_booking")
-        page.get_by_role("button", name="Записатися на прийом").click()
+        page.get_by_role("button", name="Book appointment").click()
         page.wait_for_timeout(700)
         shot(page, "04_booking_confirm")
         page.locator(".modal button.btn-primary, [role=dialog] button.btn-primary").last.click()
@@ -88,31 +85,29 @@ def main() -> None:
         go(page, "/my/profile")
         shot(page, "08_profile")
 
-        # ---------------- лікар
         page = fresh_page()
         login(page, "o.kovalenko@medbook.ua", "doctor123")
         go(page, "/doctor/schedule")
         shot(page, "11_doctor_schedule")
-        complete = page.get_by_role("button", name="Завершити")
+        complete = page.get_by_role("button", name="Complete")
         if complete.count():
             complete.first.click()
             page.wait_for_timeout(500)
-            page.locator("textarea").last.fill("ГРВІ, легкий перебіг. Рекомендовано рясне пиття, відпочинок; "
-                                               "контрольний огляд через 5 днів.")
+            page.locator("textarea").last.fill("Acute respiratory viral infection, mild. Plenty of fluids and rest recommended; "
+                                               "follow-up in 5 days.")
             shot(page, "12_doctor_complete")
-            page.get_by_role("button", name="Завершити прийом").click()
+            page.get_by_role("button", name="Complete appointment").click()
             page.wait_for_timeout(1200)
         go(page, "/doctor/history")
         shot(page, "13_doctor_history")
 
-        # ---------------- адміністратор
         page = fresh_page()
         login(page, "admin@medbook.ua", "admin123")
         go(page, "/admin")
         shot(page, "14_admin_dashboard")
         go(page, "/admin/doctors")
         shot(page, "15_admin_doctors")
-        page.get_by_role("button", name="Редагувати").first.click()
+        page.get_by_role("button", name="Edit").first.click()
         page.wait_for_timeout(700)
         shot(page, "16_admin_doctor_edit")
         page.keyboard.press("Escape")
@@ -120,9 +115,9 @@ def main() -> None:
         shot(page, "17_admin_appointments")
         go(page, "/admin/patients")
         shot(page, "18_admin_patients")
-        page.get_by_role("button", name="Додати пацієнта").click()
+        page.get_by_role("button", name="Add patient").click()
         page.wait_for_timeout(500)
-        page.fill(".modal input[name=full_name]", "Литвиненко Оксана Петрівна")
+        page.fill(".modal input[name=full_name]", "Oksana Lytvynenko")
         page.fill(".modal input[name=email]", "o.lytvynenko@example.com")
         page.fill(".modal input[name=phone]", "+380631234567")
         page.fill(".modal input[name=birth_date]", "1987-05-14")
@@ -132,10 +127,10 @@ def main() -> None:
         shot(page, "19_admin_specializations")
         go(page, "/admin/reports")
         shot(page, "20_admin_reports", full=True)
-        page.get_by_role("tab", name="Завантаженість лікарів").click()
+        page.get_by_role("tab", name="Doctor workload").click()
         page.wait_for_timeout(1200)
         shot(page, "21_admin_workload", full=True)
-        page.get_by_role("tab", name="Нові пацієнти").click()
+        page.get_by_role("tab", name="New patients").click()
         page.wait_for_timeout(1200)
         shot(page, "22_admin_new_patients", full=True)
         go(page, "/admin/notifications")

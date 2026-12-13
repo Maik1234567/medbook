@@ -1,4 +1,4 @@
-"""REST: реєстрація, вхід, поточний користувач."""
+"""REST: registration, login, current user."""
 from flask import jsonify
 
 from .blueprint import api

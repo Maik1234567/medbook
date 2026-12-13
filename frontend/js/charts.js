@@ -1,4 +1,3 @@
-// Мінімальна бібліотека SVG-графіків (стовпчикові та лінійні) без зовнішніх залежностей.
 const NS = 'http://www.w3.org/2000/svg';
 export const PALETTE = ['#0d9488', '#2563eb', '#f59e0b', '#e11d48', '#7c3aed', '#64748b', '#16a34a', '#0891b2'];
 
@@ -18,7 +17,6 @@ function title(text) {
   return s('title', {}, text);
 }
 
-/** «Гарна» шкала осі Y: максимум і крок, кратні 1/2/5·10^n. */
 export function niceScale(maxValue, tickCount = 5) {
   if (!Number.isFinite(maxValue) || maxValue <= 0) return { max: tickCount, step: 1 };
   const rough = maxValue / tickCount;
@@ -49,7 +47,7 @@ function legend(series, x, y) {
 function emptyChart() {
   const div = document.createElement('div');
   div.className = 'chart-empty';
-  div.textContent = 'Немає даних за обраний період';
+  div.textContent = 'No data for the selected period';
   return div;
 }
 
@@ -64,7 +62,6 @@ function xLabelEvery(n, maxLabels) {
   return Math.max(1, Math.ceil(n / maxLabels));
 }
 
-/** Вертикальна стовпчикова діаграма (кілька серій — згруповані стовпчики). */
 export function barChart({ labels = [], series = [], width = 900, height = 320, unit = '', stacked = false }) {
   if (!labels.length || !series.length) return emptyChart();
   const longLabels = labels.some((l) => String(l).length > 10);
@@ -114,7 +111,6 @@ export function barChart({ labels = [], series = [], width = 900, height = 320, 
   return wrapSvg(svg);
 }
 
-/** Стовпчикова діаграма з накопиченням (серії складаються в один стовпчик). */
 export function stackedBarChart({ labels = [], series = [], width = 900, height = 320, unit = '' }) {
   if (!labels.length || !series.length) return emptyChart();
   const m = { top: 40, right: 16, bottom: labels.length > 10 ? 64 : 40, left: 48 };
@@ -162,7 +158,6 @@ export function stackedBarChart({ labels = [], series = [], width = 900, height 
   return wrapSvg(svg);
 }
 
-/** Горизонтальна стовпчикова діаграма — для довгих підписів (ПІБ лікарів). */
 export function horizontalBarChart({ labels = [], series = [], width = 900, unit = '' }) {
   if (!labels.length || !series.length) return emptyChart();
   const rowH = 22 * series.length + 14;
@@ -197,7 +192,6 @@ export function horizontalBarChart({ labels = [], series = [], width = 900, unit
   return wrapSvg(svg);
 }
 
-/** Лінійний графік з заливкою під першою серією. */
 export function lineChart({ labels = [], series = [], width = 900, height = 320, unit = '' }) {
   if (!labels.length || !series.length) return emptyChart();
   const m = { top: 40, right: 20, bottom: labels.length > 10 ? 64 : 40, left: 48 };
@@ -245,7 +239,6 @@ export function lineChart({ labels = [], series = [], width = 900, height = 320,
   return wrapSvg(svg);
 }
 
-/** Малює графік за описом з API: {type: 'bar'|'line', labels, series:[{name, data}]}. */
 export function renderChart(chart, options = {}) {
   if (!chart || !chart.labels) return emptyChart();
   const params = { labels: chart.labels, series: chart.series || [], unit: chart.unit || '', stacked: Boolean(chart.stacked), ...options };

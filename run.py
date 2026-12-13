@@ -1,6 +1,6 @@
-"""Точка входу для локального запуску:  python run.py  (http://127.0.0.1:8000)
+"""Local entry point:  python run.py  (http://127.0.0.1:8000)
 
-Порт 8000 обрано тому, що на macOS порт 5000 зайнятий службою AirPlay.
+Port 8000 is used because on macOS port 5000 is taken by the AirPlay service.
 """
 import os
 

@@ -1,4 +1,3 @@
-// Сторінка лікаря: профіль, графік роботи, вибір дати/часу і запис на прийом.
 import { api } from '../api.js';
 import { auth } from '../store.js';
 import { h, icon, avatar, openModal, toast, fmtDateLong, fmtTime, relativeDay, plural, setChildren } from '../ui.js';
@@ -15,15 +14,15 @@ export default async function doctorDetail({ params, navigate }) {
       h('span', { class: 'spec-tag lg' }, icon('stethoscope', 15), doctor.specialization_name)),
     h('ul', { class: 'info-list' },
       h('li', {}, icon('briefcase', 17), experienceText(doctor.experience_years)),
-      doctor.room ? h('li', {}, icon('door', 17), `Кабінет ${doctor.room}`) : null,
-      h('li', {}, icon('clock', 17), `Тривалість прийому — ${doctor.slot_minutes} хв`),
+      doctor.room ? h('li', {}, icon('door', 17), `Room ${doctor.room}`) : null,
+      h('li', {}, icon('clock', 17), `Appointment length: ${doctor.slot_minutes} min`),
       doctor.phone ? h('li', {}, icon('phone', 17), doctor.phone) : null),
-    doctor.bio ? h('div', { class: 'dp-section' }, h('h3', {}, 'Про лікаря'), h('p', {}, doctor.bio)) : null,
-    h('div', { class: 'dp-section' }, h('h3', {}, 'Графік роботи'), workingHoursTable(doctor.working_hours)));
+    doctor.bio ? h('div', { class: 'dp-section' }, h('h3', {}, 'About the doctor'), h('p', {}, doctor.bio)) : null,
+    h('div', { class: 'dp-section' }, h('h3', {}, 'Working hours'), workingHoursTable(doctor.working_hours)));
 
-  const reason = h('textarea', { class: 'input', rows: 3, maxlength: 500, placeholder: 'Коротко опишіть скарги або мету візиту (наприклад: профілактичний огляд, біль у грудях під час навантаження)' });
-  const submit = h('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', disabled: true }, icon('check', 18), 'Записатися на прийом');
-  const selectedInfo = h('div', { class: 'selected-info muted' }, 'Оберіть дату та вільний час');
+  const reason = h('textarea', { class: 'input', rows: 3, maxlength: 500, placeholder: 'Briefly describe your symptoms or the purpose of the visit (e.g. preventive check-up, chest pain during exercise)' });
+  const submit = h('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', disabled: true }, icon('check', 18), 'Book appointment');
+  const selectedInfo = h('div', { class: 'selected-info muted' }, 'Select a date and a free time');
 
   const picker = slotPicker({
     doctor,
@@ -31,8 +30,8 @@ export default async function doctorDetail({ params, navigate }) {
     onSelect: (slot) => {
       submit.disabled = !slot;
       setChildren(selectedInfo, slot
-        ? h('span', {}, icon('calendar', 16), h('b', {}, `${relativeDay(slot.start)}, ${fmtDateLong(slot.start)}`), ` о ${fmtTime(slot.start)}–${fmtTime(slot.end)}`)
-        : 'Оберіть дату та вільний час');
+        ? h('span', {}, icon('calendar', 16), h('b', {}, `${relativeDay(slot.start)}, ${fmtDateLong(slot.start)}`), ` at ${fmtTime(slot.start)}–${fmtTime(slot.end)}`)
+        : 'Select a date and a free time');
       selectedInfo.classList.toggle('muted', !slot);
     },
   });
@@ -41,24 +40,24 @@ export default async function doctorDetail({ params, navigate }) {
   if (auth.role === 'patient') {
     submit.addEventListener('click', () => confirmBooking());
     bookingFooter = h('div', { class: 'booking-footer' },
-      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Причина звернення'), reason),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Reason for visit'), reason),
       selectedInfo,
       submit);
   } else if (!auth.isAuthenticated) {
     bookingFooter = h('div', { class: 'notice' },
       icon('info', 20),
       h('div', {},
-        h('b', {}, 'Щоб записатися, увійдіть у кабінет пацієнта'),
-        h('p', { class: 'muted' }, 'Реєстрація займає менше хвилини. Після входу ви повернетеся на цю сторінку.'),
+        h('b', {}, 'To book, sign in to your patient account'),
+        h('p', { class: 'muted' }, 'Signing up takes less than a minute. After signing in you will return to this page.'),
         h('div', { class: 'actions' },
-          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { auth.setRedirect(`/doctors/${doctor.id}`); navigate('/login'); } }, 'Увійти'),
-          h('button', { type: 'button', class: 'btn btn-outline', onclick: () => { auth.setRedirect(`/doctors/${doctor.id}`); navigate('/register'); } }, 'Зареєструватися'))));
+          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => { auth.setRedirect(`/doctors/${doctor.id}`); navigate('/login'); } }, 'Sign in'),
+          h('button', { type: 'button', class: 'btn btn-outline', onclick: () => { auth.setRedirect(`/doctors/${doctor.id}`); navigate('/register'); } }, 'Sign up'))));
   } else {
     bookingFooter = h('div', { class: 'notice' }, icon('info', 20),
-      h('div', {}, h('b', {}, 'Онлайн-запис доступний для пацієнтів'),
+      h('div', {}, h('b', {}, 'Online booking is available to patients'),
         auth.role === 'admin'
-          ? h('p', { class: 'muted' }, 'Адміністратор може створити запис для пацієнта в розділі «Записи на прийом».')
-          : h('p', { class: 'muted' }, 'Ви переглядаєте розклад як лікар.')));
+          ? h('p', { class: 'muted' }, 'An administrator can create an appointment for a patient in the "Appointments" section.')
+          : h('p', { class: 'muted' }, 'You are viewing the schedule as a doctor.')));
   }
 
   function confirmBooking() {
@@ -67,23 +66,23 @@ export default async function doctorDetail({ params, navigate }) {
     const summary = h('div', { class: 'booking-summary' },
       h('div', { class: 'bs-doctor' }, avatar(doctor.full_name, 'md'), h('div', {}, h('b', {}, doctor.full_name), h('span', { class: 'muted' }, doctor.specialization_name))),
       h('dl', {},
-        h('dt', {}, 'Дата'), h('dd', {}, `${relativeDay(slot.start)}, ${fmtDateLong(slot.start)}`),
-        h('dt', {}, 'Час'), h('dd', {}, `${fmtTime(slot.start)} – ${fmtTime(slot.end)}`),
-        doctor.room ? [h('dt', {}, 'Кабінет'), h('dd', {}, doctor.room)] : null,
-        h('dt', {}, 'Причина'), h('dd', {}, reason.value.trim() || '—')),
-      h('p', { class: 'muted small' }, 'Після запису ви отримаєте підтвердження, а напередодні — нагадування.'));
+        h('dt', {}, 'Date'), h('dd', {}, `${relativeDay(slot.start)}, ${fmtDateLong(slot.start)}`),
+        h('dt', {}, 'Time'), h('dd', {}, `${fmtTime(slot.start)} – ${fmtTime(slot.end)}`),
+        doctor.room ? [h('dt', {}, 'Room'), h('dd', {}, doctor.room)] : null,
+        h('dt', {}, 'Reason'), h('dd', {}, reason.value.trim() || '—')),
+      h('p', { class: 'muted small' }, 'After booking you will receive a confirmation, and a reminder the day before.'));
     openModal({
-      title: 'Підтвердження запису',
+      title: 'Confirm booking',
       body: summary,
       actions: [
-        { label: 'Назад', variant: 'btn-ghost' },
+        { label: 'Back', variant: 'btn-ghost' },
         {
-          label: 'Підтвердити запис',
+          label: 'Confirm booking',
           variant: 'btn-primary',
           onClick: async () => {
             try {
               await api.post('/appointments', { doctor_id: doctor.id, starts_at: slot.start, reason: reason.value.trim() || null });
-              toast('Ви успішно записані на прийом!');
+              toast('You have successfully booked an appointment!');
               navigate('/my/appointments');
               return true;
             } catch (e) {
@@ -98,15 +97,15 @@ export default async function doctorDetail({ params, navigate }) {
   }
 
   return h('div', { class: 'container page' },
-    h('a', { href: '#/doctors', class: 'back-link' }, icon('chevronLeft', 16), 'До списку лікарів'),
+    h('a', { href: '#/doctors', class: 'back-link' }, icon('chevronLeft', 16), 'Back to doctors'),
     h('div', { class: 'doctor-layout' },
       profile,
       h('section', { class: 'card booking-card' },
         h('div', { class: 'booking-head' },
-          h('h2', {}, 'Запис на прийом'),
-          h('p', { class: 'muted' }, `Показано найближчі ${days} ${plural(days, ['день', 'дні', 'днів'])}. Сірим позначено дні, коли лікар не приймає.`)),
-        h('div', { class: 'step-title' }, h('span', { class: 'num' }, '1'), 'Оберіть дату і час'),
+          h('h2', {}, 'Book an appointment'),
+          h('p', { class: 'muted' }, `Showing the next ${days} ${plural(days, ['day', 'days'])}. Days when the doctor is not seeing patients are greyed out.`)),
+        h('div', { class: 'step-title' }, h('span', { class: 'num' }, '1'), 'Select a date and time'),
         picker.el,
-        h('div', { class: 'step-title' }, h('span', { class: 'num' }, '2'), 'Підтвердіть запис'),
+        h('div', { class: 'step-title' }, h('span', { class: 'num' }, '2'), 'Confirm the booking'),
         bookingFooter)));
 }

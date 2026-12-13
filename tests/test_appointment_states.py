@@ -1,4 +1,4 @@
-"""GoF State: переходи між станами запису."""
+"""GoF State: transitions between appointment states."""
 from datetime import datetime
 
 import pytest
@@ -16,9 +16,9 @@ def test_scheduled_can_be_confirmed_then_completed():
     a = make()
     a.confirm()
     assert a.status is S.CONFIRMED
-    a.complete("  Здоровий  ")
+    a.complete("  Healthy  ")
     assert a.status is S.COMPLETED
-    assert a.doctor_notes == "Здоровий"
+    assert a.doctor_notes == "Healthy"
 
 
 def test_cancel_records_who_cancelled():

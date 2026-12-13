@@ -1,4 +1,4 @@
-"""Цільовий інтерфейс доставки повідомлень (Target для Adapter і Component для Decorator)."""
+"""Target interface for message delivery (Target for Adapter and Component for Decorator)."""
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -23,8 +23,8 @@ class Notifier(ABC):
 
 
 class InAppNotifier(Notifier):
-    """Сповіщення в особистому кабінеті: зовнішнього API немає, запис у БД
-    робить декоратор PersistingNotifierDecorator."""
+    """In-app notification: there is no external API; the database record is
+    written by PersistingNotifierDecorator."""
 
     channel = NotificationChannel.IN_APP
 

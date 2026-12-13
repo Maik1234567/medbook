@@ -1,9 +1,9 @@
-"""Генератор UML-діаграм класів MedBook (Graphviz).
+"""UML class diagram generator for MedBook (Graphviz).
 
-Кольорами позначено GoF-патерни (як у Додатку В методички). Скрипт будує:
-  * class_overview.png      — діаграма класів системи в цілому;
-  * class_<підсистема>.png  — детальні фрагменти з атрибутами й методами.
-Запуск:  python3 class_diagrams.py   (потрібен Graphviz: dot)
+GoF patterns are marked with colours (as in Appendix C of the course guide). The script builds:
+  * class_overview.png      - the class diagram of the whole system;
+  * class_<subsystem>.png   - detailed fragments with attributes and methods.
+Run:  python3 class_diagrams.py   (requires Graphviz: dot)
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ OUT = Path(__file__).resolve().parent.parent
 PATTERNS = {
     "singleton": ("Singleton", "#F48FB1"),
     "factory": ("Factory Method", "#BCAAA4"),
-    "simplefactory": ("Simple Factory (не GoF)", "#E8DDD8"),
+    "simplefactory": ("Simple Factory (not GoF)", "#E8DDD8"),
     "builder": ("Builder", "#FFB74D"),
     "adapter": ("Adapter", "#81D4FA"),
     "decorator": ("Decorator", "#B39DDB"),
@@ -26,11 +26,9 @@ PATTERNS = {
     "strategy": ("Strategy", "#80CBC4"),
     "template": ("Template Method", "#DCE775"),
     "cor": ("Chain of Responsibility", "#9FA8DA"),
-    "repository": ("Repository (не GoF)", "#CFD8DC"),
+    "repository": ("Repository (not GoF)", "#CFD8DC"),
 }
 
-# id: (назва, патерни, вид, атрибути, методи, пакет)
-# вид: "" | "abstract" | "interface"
 C: dict[str, tuple] = {}
 
 
@@ -38,14 +36,12 @@ def cls(cid, name, patterns=(), kind="", attrs=(), methods=(), pkg=""):
     C[cid] = (name, tuple(patterns), kind, tuple(attrs), tuple(methods), pkg)
 
 
-# ---------------------------------------------------------------- API
-cls("Api", "REST-контролери\n(Flask Blueprints)", (), "", ("api: Blueprint /api/v1",),
+cls("Api", "REST controllers\n(Flask Blueprints)", (), "", ("api: Blueprint /api/v1",),
     ("auth_routes, catalog_routes", "me_routes, appointment_routes", "admin_routes, report_routes",
      "@auth_required(*roles)"), "api")
 cls("Container", "Container", (), "", ("booking, auth, admin,", "reports, reminders, ..."),
     ("build_container(config, clock)",), "api")
 
-# ---------------------------------------------------------------- domain
 cls("User", "User", (), "abstract",
     ("id: int", "email: str", "full_name: str", "phone: str", "password_hash: str", "is_active: bool",
      "role: Role {static}"), ("can_login(): bool", "has_role(*roles): bool"), "domain")
@@ -69,7 +65,6 @@ cls("ClinicSettings", "ClinicSettings", (), "", ("reminder_hours_before", "booki
 cls("Clock", "Clock", (), "abstract", (), ("now(): datetime", "today(): date"), "domain")
 cls("SystemClock", "SystemClock / FixedClock", (), "", (), ("now(): datetime",), "domain")
 
-# ---------------------------------------------------------------- state
 cls("AppointmentState", "AppointmentState", ("state",), "abstract", ("status", "actions: frozenset"),
     ("confirm(a)", "cancel(a, by)", "complete(a, notes)", "mark_no_show(a)", "can(action): bool"), "state")
 cls("ActiveState", "_ActiveState", ("state",), "abstract", (), ("cancel(a, by)", "complete(a, notes)",
@@ -80,7 +75,6 @@ cls("CompletedState", "CompletedState", ("state",), "", (), (), "state")
 cls("CancelledState", "CancelledState", ("state",), "", (), (), "state")
 cls("NoShowState", "NoShowState", ("state",), "", (), (), "state")
 
-# ---------------------------------------------------------------- booking
 cls("BookingFacade", "BookingFacade", ("facade",), "", ("_chain: BookingValidator", "_bus: EventBus",
                                                          "_policy, _slots, _clock"),
     ("available_slots(doctor_id, day)", "book(actor, doctor_id, starts_at, reason)", "confirm(actor, id)",
@@ -103,7 +97,6 @@ cls("AppointmentPolicy", "AppointmentPolicy", (), "", (), ("can_view(appt, user)
                                                            "ensure(action, appt, user, ...)"), "booking")
 cls("SlotService", "SlotService", (), "", (), ("slots_for(doctor, day, now, horizon)",), "booking")
 
-# ---------------------------------------------------------------- events
 cls("EventBus", "EventBus", ("singleton", "observer"), "", ("_subscribers: dict[type, list]",),
     ("subscribe(event_type, handler)", "unsubscribe(event_type, handler)", "publish(event)"), "events")
 cls("EventSubscriber", "EventSubscriber", ("observer",), "interface", (), ("handle(event)",), "events")
@@ -119,7 +112,6 @@ cls("AppointmentEvents", "AppointmentBooked | Confirmed |\nCancelled | Completed
     (), "", (), (), "events")
 cls("PatientRegistered", "PatientRegistered", (), "", ("patient: Patient",), (), "events")
 
-# ---------------------------------------------------------------- notifications
 cls("Notifier", "Notifier", ("adapter", "decorator"), "interface", ("channel: NotificationChannel",),
     ("send(message): DeliveryResult",), "notifications")
 cls("EmailNotifierAdapter", "EmailNotifierAdapter", ("adapter",), "", ("_client: EmailClient",),
@@ -150,7 +142,6 @@ cls("InAppNotifierCreator", "InAppNotifierCreator", ("factory",), "", (), ("crea
 cls("NotifierFactory", "NotifierFactory", ("factory",), "", ("_creators: dict", "_cache: dict"),
     ("register(channel, creator)", "get(channel): Notifier"), "notifications")
 
-# ---------------------------------------------------------------- reports
 cls("ReportFactory", "ReportFactory", ("simplefactory",), "", ("_builders: dict",),
     ("create(slug): ReportTemplate", "available(): list"), "reports")
 cls("ReportTemplate", "ReportTemplate", ("template",), "abstract", ("slug: str", "title: str"),
@@ -171,7 +162,6 @@ cls("GroupByDoctor", "GroupByDoctor", ("strategy",), "", (), ("key_for()",), "re
 cls("ReportResult", "ReportResult", (), "", ("columns, rows", "chart, summary"), ("to_dict()", "to_csv()"),
     "reports")
 
-# ---------------------------------------------------------------- infrastructure
 cls("SingletonMeta", "SingletonMeta", ("singleton",), "", ("_instances: dict", "_lock: Lock"),
     ("__call__(*args)", "reset_instance()"), "infra")
 cls("Database", "Database", ("singleton",), "", ("_path: str", "_local: threading.local"),
@@ -197,7 +187,6 @@ cls("NotificationRepository", "NotificationRepository", ("repository",), "", (),
 cls("AuditLogRepository", "AuditLogRepository", ("repository",), "", (), ("add(event, payload, at)",), "infra")
 cls("SettingsRepository", "SettingsRepository", ("repository",), "", (), ("load()", "save(settings)"), "infra")
 
-# ---------------------------------------------------------------- services
 cls("AuthService", "AuthService", (), "", (), ("register_patient(...)", "login(email, password)",
                                                "user_from_token(token)"), "services")
 cls("TokenService", "TokenService", (), "", (), ("issue(user): str", "decode(token): int"), "services")
@@ -208,8 +197,6 @@ cls("ClinicAdminService", "ClinicAdminService", (), "", (), ("create_doctor(data
 cls("ReminderService", "ReminderService", (), "", (), ("send_due_reminders(): int",), "services")
 cls("ReminderScheduler", "ReminderScheduler", (), "", ("interval: int",), ("start()", "stop()"), "services")
 
-# ------------------------------------------------------------------ зв'язки
-# тип: inherit | realize | compose | aggregate | assoc | depend
 R: list[tuple] = []
 
 
@@ -317,19 +304,18 @@ rel("ReminderService", "EventBus", "assoc", "publish")
 rel("ReminderScheduler", "ReminderService", "assoc")
 
 PACKAGES = {
-    "api": "Шар представлення (REST API)",
-    "booking": "services.booking — запис на прийом",
-    "services": "services — облікові записи, адміністрування, нагадування",
-    "reports": "services.reports — звіти",
-    "events": "events — доменні події",
-    "notifications": "notifications — доставка сповіщень",
-    "domain": "domain — доменна модель",
-    "state": "domain.appointment_states — стани запису",
-    "infra": "infrastructure — доступ до даних",
+    "api": "Presentation layer (REST API)",
+    "booking": "services.booking: doctor booking",
+    "services": "services: accounts, administration, reminders",
+    "reports": "services.reports: reports",
+    "events": "events: domain events",
+    "notifications": "notifications: notification delivery",
+    "domain": "domain: domain model",
+    "state": "domain.appointment_states: appointment states",
+    "infra": "infrastructure: data access",
 }
 
 
-# ---------------------------------------------------------------- рендеринг
 def esc(text: str) -> str:
     return html.escape(text).replace("\n", "<BR/>")
 
@@ -379,7 +365,7 @@ def legend(used: set[str]) -> str:
         f'<TR><TD BGCOLOR="{PATTERNS[p][1]}" WIDTH="22"> </TD><TD ALIGN="LEFT">{esc(PATTERNS[p][0])}</TD></TR>'
         for p in PATTERNS if p in used)
     return ('legend [shape=plaintext, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" COLOR="#37474F">'
-            '<TR><TD COLSPAN="2"><B>Позначення патернів</B></TD></TR>' + rows + "</TABLE>>];")
+            '<TR><TD COLSPAN="2"><B>Pattern legend</B></TD></TR>' + rows + "</TABLE>>];")
 
 
 def render(name: str, ids: list[str], detailed: bool, rankdir: str = "BT", extra: str = "",
@@ -408,7 +394,6 @@ def render(name: str, ids: list[str], detailed: bool, rankdir: str = "BT", extra
             l = f', label="{lbl}"' if lbl else ""
             lines.append(f"  {a} -> {b} [{EDGE_STYLE[kind]}{l}{extra_attrs}];")
     if rows:
-        # невидимі «розділювачі» між рядками пакетів: усі вузли нижнього рядка — нижче за всі вузли верхнього
         for i in range(len(rows) - 1):
             upper = [c for c in ids if C[c][5] in rows[i]]
             lower = [c for c in ids if C[c][5] in rows[i + 1]]
@@ -441,7 +426,7 @@ def _shift_points(value: str, dx: float, dy: float) -> str:
 
 
 def _layout_package(pkg: str, ids: list[str], detailed: bool, ranksep: float, nodesep: float) -> dict:
-    """Розкладає один пакет утилітою dot і повертає координати вузлів/ребер."""
+    """Lays out a single package with dot and returns node/edge coordinates."""
     ids_set = set(ids)
     lines = ["digraph P {",
              f'  graph [rankdir=BT, fontname="DejaVu Sans", fontsize=13, nodesep={nodesep}, ranksep={ranksep}];',
@@ -460,7 +445,7 @@ def _layout_package(pkg: str, ids: list[str], detailed: bool, ranksep: float, no
             intra.append(i)
     lines.append("}")
     src = "\n".join(lines)
-    if detailed and len(ids) > 10:  # «розгладжуємо» широкі ряди підкласів у два рівні
+    if detailed and len(ids) > 10:
         src = subprocess.run(["unflatten", "-l", "2"], input=src, capture_output=True, text=True, check=True).stdout
     out = subprocess.run(["dot", "-Tjson"], input=src, capture_output=True, text=True, check=True)
     data = json.loads(out.stdout)
@@ -476,8 +461,8 @@ def _layout_package(pkg: str, ids: list[str], detailed: bool, ranksep: float, no
 
 def render_grid(name: str, ids: list[str], rows: list[list[str]], detailed: bool, ranksep: float = 0.45,
                 nodesep: float = 0.2, hgap: float = 40, vgap: float = 45, legend_after: str | None = None) -> Path:
-    """Кожен пакет розкладається окремо (dot), потім пакети розміщуються сіткою,
-    а міжпакетні зв'язки трасуються neato -n2 (splines)."""
+    """Each package is laid out separately (dot), then packages are placed on a grid,
+    and inter-package edges are routed with neato -n2 (splines)."""
     layouts = {}
     for row in rows:
         for pkg in row:
@@ -490,12 +475,11 @@ def render_grid(name: str, ids: list[str], rows: list[list[str]], detailed: bool
     y_top = 0.0
     for row, w in zip(rows, row_w):
         h = max(size[p][1] for p in row)
-        # рівномірно розподіляємо пакети по ширині
         gap = (total_w - sum(size[p][0] for p in row)) / (len(row) - 1) if len(row) > 1 else 0
         x = 0.0 if len(row) > 1 else (total_w - w) / 2
         for p in row:
             bb = layouts[p]["bb"]
-            offsets[p] = (x - bb[0], y_top - h + (h - size[p][1]) - bb[1])  # вирівнювання по верху рядка
+            offsets[p] = (x - bb[0], y_top - h + (h - size[p][1]) - bb[1])
             x += size[p][0] + gap
         y_top -= h + vgap
 
@@ -529,7 +513,6 @@ def render_grid(name: str, ids: list[str], rows: list[list[str]], detailed: bool
         if a in ids_set and b in ids_set and pkg_of[a] != pkg_of[b]:
             l = f', label="{lbl}"' if lbl else ""
             lines.append(f"  {a} -> {b} [{EDGE_STYLE[kind]}{l}];")
-    # легенда — праворуч від вказаного пакета
     if legend_after:
         dx, dy = offsets[legend_after]
         bb = layouts[legend_after]["bb"]
@@ -546,13 +529,11 @@ def render_grid(name: str, ids: list[str], rows: list[list[str]], detailed: bool
     return png
 
 
-# вузол-узагальнення для оглядової діаграми: 8 валідаторів в одному прямокутнику
 cls("Validators", "PatientActiveValidator, DoctorAvailableValidator,\nNotInPastValidator, BookingHorizonValidator,\n"
     "WorkingHoursValidator, SlotFreeValidator,\nPatientOverlapValidator, PatientLimitValidator", ("cor",), "", (),
     (), "booking")
-rel("Validators", "BookingValidator", "inherit", "8 класів")
+rel("Validators", "BookingValidator", "inherit", "8 classes")
 
-# Розміщення пакетів рядками (невидимі ребра задають порядок рангів)
 OVERVIEW_ROWS = """
   Appointment -> EventBus [style=invis, minlen=2];
   Appointment -> BookingFacade [style=invis];

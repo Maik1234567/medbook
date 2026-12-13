@@ -14,7 +14,7 @@ from app.notifications.decorators import (LoggingNotifierDecorator, PersistingNo
                                           RetryNotifierDecorator)
 from app.notifications.notifier import DeliveryResult, Notifier
 
-MSG = Message(user_id=1, subject="Тема", body="Текст", event="test", email="a@b.ua", phone="067 123 45 67")
+MSG = Message(user_id=1, subject="Subject", body="Text", event="test", email="a@b.ua", phone="067 123 45 67")
 
 
 class FakeSmtp:
@@ -121,16 +121,16 @@ def test_decorators_stack_and_persist(container, world):
 def test_factory_builds_decorated_notifiers(container):
     notifier = container.notifier_factory.get(NotificationChannel.EMAIL)
     assert isinstance(notifier, PersistingNotifierDecorator)
-    assert container.notifier_factory.get(NotificationChannel.EMAIL) is notifier  # кешується
+    assert container.notifier_factory.get(NotificationChannel.EMAIL) is notifier
 
 
 def test_reminders_are_sent_once(container, world, clock):
     container.booking.book(world["patient"], world["doctor"].id, datetime(2026, 12, 7, 10, 0))
-    container.booking.book(world["other"], world["doctor"].id, datetime(2026, 12, 10, 10, 0))  # ще рано
+    container.booking.book(world["other"], world["doctor"].id, datetime(2026, 12, 10, 10, 0))
     assert container.reminders.send_due_reminders() == 1
     assert container.reminders.send_due_reminders() == 0
     events = [n.event for n in container.notifications.for_user(world["patient"].id)]
-    assert events.count("appointment_reminder_due") == 2  # e-mail + кабінет
+    assert events.count("appointment_reminder_due") == 2
 
 
 def test_audit_log_records_events(container, world):

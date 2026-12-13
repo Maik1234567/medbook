@@ -1,4 +1,4 @@
-"""Фабрика звітів: повертає готовий об'єкт звіту за його ідентифікатором."""
+"""Report factory: returns a ready report object by its identifier."""
 from __future__ import annotations
 
 from typing import Callable
@@ -24,4 +24,4 @@ class ReportFactory:
         try:
             return self._builders[slug]()
         except KeyError as exc:
-            raise NotFoundError(f"Звіт «{slug}» не існує") from exc
+            raise NotFoundError(f"Report '{slug}' does not exist") from exc

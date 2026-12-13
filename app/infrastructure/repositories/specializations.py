@@ -1,4 +1,4 @@
-"""Репозиторій спеціалізацій лікарів."""
+"""Doctor specialization repository."""
 from __future__ import annotations
 
 import sqlite3

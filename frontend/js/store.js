@@ -1,4 +1,3 @@
-// Стан автентифікації (Observer на фронтенді): компоненти підписуються на зміни сесії.
 const TOKEN_KEY = 'medbook.token';
 const USER_KEY = 'medbook.user';
 const REDIRECT_KEY = 'medbook.redirect';
@@ -10,10 +9,9 @@ function storageSet(storage, key, value) {
   try {
     if (value === null || value === undefined) window[storage].removeItem(key);
     else window[storage].setItem(key, value);
-  } catch { /* приватний режим або заборонене сховище — працюємо без збереження */ }
+  } catch { }
 }
 
-/** Стартова сторінка для кожної ролі. */
 export function homeFor(role) {
   if (role === 'admin') return '/admin';
   if (role === 'doctor') return '/doctor/schedule';

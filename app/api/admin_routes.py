@@ -1,4 +1,4 @@
-"""REST: адмін-панель (роль admin)."""
+"""REST: admin panel (admin role)."""
 from datetime import timedelta
 
 from flask import jsonify, request
@@ -24,7 +24,6 @@ def admin_stats():
     return jsonify(container().admin.stats())
 
 
-# ---------------------------------------------------------------- спеціалізації
 @api.get("/admin/specializations")
 @admin_only
 def admin_specializations():
@@ -53,7 +52,6 @@ def admin_delete_specialization(spec_id: int):
     return "", 204
 
 
-# ------------------------------------------------------------------------ лікарі
 @api.get("/admin/doctors")
 @admin_only
 def admin_doctors():
@@ -94,12 +92,11 @@ def admin_deactivate_doctor(doctor_id: int):
 def admin_working_hours(doctor_id: int):
     body = json_body()
     if not isinstance(body, list):
-        raise ValidationError("Очікується список інтервалів [{weekday, start, end}]")
+        raise ValidationError("Expected a list of intervals [{weekday, start, end}]")
     hours = [parse(WorkingHoursIn, item).model_dump() for item in body]
     return jsonify(doctor_to_dict(container().admin.set_working_hours(doctor_id, hours)))
 
 
-# ---------------------------------------------------------------------- пацієнти
 @api.get("/admin/patients")
 @admin_only
 def admin_patients():
@@ -128,7 +125,6 @@ def admin_patch_patient(patient_id: int):
     return jsonify(user_to_dict(container().admin.set_patient_active(patient_id, dto.is_active)))
 
 
-# ------------------------------------------------------------------------ записи
 @api.get("/admin/appointments")
 @admin_only
 def admin_appointments():
@@ -137,7 +133,7 @@ def admin_appointments():
         try:
             flt.statuses = [AppointmentStatus(request.args["status"])]
         except ValueError as exc:
-            raise ValidationError("Невідомий статус запису") from exc
+            raise ValidationError("Unknown appointment status") from exc
     start, end = arg_date("from"), arg_date("to")
     if start:
         flt.start_from = day_start(start)
@@ -148,7 +144,6 @@ def admin_appointments():
     return jsonify([appointment_to_dict(a, resolve(a)) for a in c.appointments.find(flt)])
 
 
-# ------------------------------------------------------ сповіщення, аудит, налаштування
 @api.get("/admin/notifications")
 @admin_only
 def admin_notifications():

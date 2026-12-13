@@ -1,4 +1,4 @@
-"""Репозиторій записів на прийом."""
+"""Appointment repository."""
 from __future__ import annotations
 
 import sqlite3
@@ -27,7 +27,7 @@ ACTIVE = tuple(s.value for s in AppointmentStatus.active())
 
 @dataclass
 class AppointmentFilter:
-    """Критерії пошуку записів (Parameter Object)."""
+    """Appointment search criteria (Parameter Object)."""
 
     patient_id: Optional[int] = None
     doctor_id: Optional[int] = None
@@ -57,7 +57,6 @@ class AppointmentRepository(BaseRepository[AppointmentView]):
             room=row["room"] if "room" in keys else "",
         )
 
-    # ---- запис ----------------------------------------------------------
     def add(self, appt: Appointment) -> Appointment:
         cur = self.db.execute(
             "INSERT INTO appointments (patient_id, doctor_id, starts_at, ends_at, status, reason, doctor_notes, "
@@ -75,7 +74,6 @@ class AppointmentRepository(BaseRepository[AppointmentView]):
             (appt.status.value, appt.doctor_notes, appt.cancelled_by, dt_to_db(appt.reminder_sent_at),
              dt_to_db(appt.updated_at), appt.id))
 
-    # ---- читання --------------------------------------------------------
     def get(self, appointment_id: int) -> Optional[AppointmentView]:
         return self._fetch_one(VIEW_SELECT + " WHERE a.id = ?", (appointment_id,))
 

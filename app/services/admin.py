@@ -1,4 +1,4 @@
-"""Сервіс адміністрування клініки: лікарі, спеціалізації, пацієнти, налаштування."""
+"""Clinic administration service: doctors, specializations, patients, settings."""
 from __future__ import annotations
 
 import secrets
@@ -28,36 +28,34 @@ class ClinicAdminService:
         self._hasher = hasher
         self._clock = clock
 
-    # ------------------------------------------------------- спеціалізації
     def create_specialization(self, name: str, description: str = "") -> Specialization:
         if self._specs.name_exists(name):
-            raise ConflictError("Така спеціалізація вже існує", {"field": "name"})
+            raise ConflictError("This specialization already exists", {"field": "name"})
         spec = self._specs.add(Specialization(name=name, description=description or ""))
         return self._specs.get(spec.id)
 
     def update_specialization(self, spec_id: int, name: str, description: str = "") -> Specialization:
         self._require_spec(spec_id)
         if self._specs.name_exists(name, exclude_id=spec_id):
-            raise ConflictError("Така спеціалізація вже існує", {"field": "name"})
+            raise ConflictError("This specialization already exists", {"field": "name"})
         self._specs.update(Specialization(id=spec_id, name=name, description=description or ""))
         return self._specs.get(spec_id)
 
     def delete_specialization(self, spec_id: int) -> None:
         self._require_spec(spec_id)
         if self._specs.has_doctors(spec_id):
-            raise ConflictError("Неможливо видалити: до спеціалізації прив'язані лікарі")
+            raise ConflictError("Cannot delete: doctors are assigned to this specialization")
         self._specs.delete(spec_id)
 
     def _require_spec(self, spec_id: Optional[int]) -> Specialization:
         spec = self._specs.get(spec_id) if spec_id else None
         if spec is None:
-            raise NotFoundError("Спеціалізацію не знайдено", {"field": "specialization_id"})
+            raise NotFoundError("Specialization not found", {"field": "specialization_id"})
         return spec
 
-    # --------------------------------------------------------------- лікарі
     def create_doctor(self, data: dict) -> Doctor:
         if self._users.email_exists(data["email"]):
-            raise ConflictError("Користувач з таким e-mail уже існує", {"field": "email"})
+            raise ConflictError("A user with this e-mail already exists", {"field": "email"})
         self._require_spec(data["specialization_id"])
         doctor = UserFactory.create(
             Role.DOCTOR, full_name=data["full_name"], email=data["email"], phone=data.get("phone") or "",
@@ -71,7 +69,7 @@ class ClinicAdminService:
     def update_doctor(self, doctor_id: int, data: dict) -> Doctor:
         doctor = self.get_doctor(doctor_id)
         if "email" in data and self._users.email_exists(data["email"], exclude_id=doctor_id):
-            raise ConflictError("Користувач з таким e-mail уже існує", {"field": "email"})
+            raise ConflictError("A user with this e-mail already exists", {"field": "email"})
         if "specialization_id" in data:
             self._require_spec(data["specialization_id"])
         for key in ("full_name", "email", "phone", "specialization_id", "room", "bio",
@@ -96,7 +94,7 @@ class ClinicAdminService:
     def get_doctor(self, doctor_id: int) -> Doctor:
         doctor = self._doctors.get_doctor(doctor_id)
         if doctor is None:
-            raise NotFoundError("Лікаря не знайдено")
+            raise NotFoundError("Doctor not found")
         return doctor
 
     @staticmethod
@@ -105,21 +103,20 @@ class ClinicAdminService:
         for item in items:
             weekday = int(item["weekday"])
             if weekday in seen:
-                raise ValidationError("День тижня повторюється в графіку", {"weekday": weekday})
+                raise ValidationError("A weekday appears twice in the schedule", {"weekday": weekday})
             seen.add(weekday)
             try:
                 result.append(WorkingHours(weekday, time.fromisoformat(item["start"]), time.fromisoformat(item["end"])))
             except ValueError as exc:
-                raise ValidationError("Некоректний графік: початок має бути раніше за кінець",
+                raise ValidationError("Invalid schedule: start must be before end",
                                       {"weekday": weekday}) from exc
         return result
 
-    # ------------------------------------------------------------- пацієнти
     def create_patient(self, data: dict) -> tuple[Patient, Optional[str]]:
-        """Реєструє пацієнта від імені реєстратури. Якщо пароль не задано, генерує
-        тимчасовий і повертає його, щоб передати пацієнту."""
+        """Registers a patient on behalf of reception. If no password is given, generates
+        a temporary one and returns it so it can be passed to the patient."""
         if self._users.email_exists(data["email"]):
-            raise ConflictError("Користувач з таким e-mail уже існує", {"field": "email"})
+            raise ConflictError("A user with this e-mail already exists", {"field": "email"})
         self._check_birth_date(data.get("birth_date"))
         temporary = None if data.get("password") else secrets.token_urlsafe(6)
         patient = UserFactory.create(
@@ -134,9 +131,9 @@ class ClinicAdminService:
     def update_patient(self, patient_id: int, data: dict) -> Patient:
         patient = self._patients.get_patient(patient_id)
         if patient is None:
-            raise NotFoundError("Пацієнта не знайдено")
+            raise NotFoundError("Patient not found")
         if data.get("email") and self._users.email_exists(data["email"], exclude_id=patient_id):
-            raise ConflictError("Користувач з таким e-mail уже існує", {"field": "email"})
+            raise ConflictError("A user with this e-mail already exists", {"field": "email"})
         if "birth_date" in data:
             self._check_birth_date(data["birth_date"])
             patient.birth_date = data["birth_date"]
@@ -150,17 +147,16 @@ class ClinicAdminService:
 
     def _check_birth_date(self, birth_date) -> None:
         if birth_date and birth_date > self._clock.today():
-            raise ValidationError("Дата народження не може бути в майбутньому", {"field": "birth_date"})
+            raise ValidationError("Date of birth cannot be in the future", {"field": "birth_date"})
 
     def set_patient_active(self, patient_id: int, active: bool) -> Patient:
         patient = self._patients.get_patient(patient_id)
         if patient is None:
-            raise NotFoundError("Пацієнта не знайдено")
+            raise NotFoundError("Patient not found")
         patient.is_active = active
         self._users.update(patient)
         return patient
 
-    # ---------------------------------------------------------- налаштування
     def get_settings(self) -> ClinicSettings:
         return self._settings.load()
 
@@ -168,7 +164,6 @@ class ClinicAdminService:
         merged = {**self._settings.load().to_dict(), **{k: v for k, v in data.items() if v is not None}}
         return self._settings.save(ClinicSettings.from_mapping(merged))
 
-    # ----------------------------------------------------------- статистика
     def stats(self) -> dict:
         now = self._clock.now()
         today = datetime.combine(now.date(), time.min)

@@ -1,8 +1,8 @@
-"""GoF Facade: єдина проста точка входу в підсистему запису до лікаря.
+"""GoF Facade: a single simple entry point to the doctor booking subsystem.
 
-Контролерам (REST) не потрібно знати про ланцюжок валідаторів, будівельника,
-стани, репозиторії, транзакції та шину подій — вони викликають один метод
-фасаду: ``book()``, ``cancel()``, ``complete()``... (GRASP Controller,
+Controllers (REST) do not need to know about the validator chain, the builder,
+states, repositories, transactions or the event bus: they call one facade
+method: ``book()``, ``cancel()``, ``complete()``... (GRASP Controller,
 Indirection, Low Coupling).
 """
 from __future__ import annotations
@@ -41,15 +41,13 @@ class BookingFacade:
         self._bus = bus
         self._clock = clock
 
-    # ------------------------------------------------------------------ слоти
     def available_slots(self, doctor_id: int, day: date) -> tuple[Doctor, list[Slot]]:
         doctor = self._doctors.get_doctor(doctor_id)
         if doctor is None or not doctor.is_active:
-            raise NotFoundError("Лікаря не знайдено")
+            raise NotFoundError("Doctor not found")
         settings = self._settings.load()
         return doctor, self._slots.slots_for(doctor, day, self._clock.now(), settings.booking_horizon_days)
 
-    # ---------------------------------------------------------------- запис
     def book(self, actor: User, doctor_id: int, starts_at: datetime, reason: str = "",
              patient_id: Optional[int] = None) -> AppointmentView:
         patient = self._resolve_patient(actor, patient_id)
@@ -58,8 +56,8 @@ class BookingFacade:
             doctor = self._doctors.get_doctor(doctor_id)
             ctx = BookingContext(patient=patient, doctor=doctor, starts_at=starts_at, now=now,
                                  settings=self._settings.load(), appointments=self._appointments)
-            self._chain.validate(ctx)                       # Chain of Responsibility
-            appointment = (AppointmentBuilder()             # Builder
+            self._chain.validate(ctx)
+            appointment = (AppointmentBuilder()
                            .for_patient(patient.id)
                            .with_doctor(doctor)
                            .starting_at(starts_at)
@@ -68,10 +66,10 @@ class BookingFacade:
                            .build())
             try:
                 self._appointments.add(appointment)
-            except sqlite3.IntegrityError as exc:  # остання лінія захисту — унікальний індекс БД
-                raise BookingRejected("Цей час щойно зайняли. Оберіть інший.", {"rule": "slot_free"}) from exc
+            except sqlite3.IntegrityError as exc:
+                raise BookingRejected("This time was just taken. Please choose another one.", {"rule": "slot_free"}) from exc
         view = self._appointments.get(appointment.id)
-        self._bus.publish(ev.AppointmentBooked(now, view, actor.role.value))  # Observer
+        self._bus.publish(ev.AppointmentBooked(now, view, actor.role.value))
         return view
 
     def _resolve_patient(self, actor: User, patient_id: Optional[int]) -> Patient:
@@ -79,14 +77,13 @@ class BookingFacade:
             return actor  # type: ignore[return-value]
         if actor.role is Role.ADMIN:
             if not patient_id:
-                raise ValidationError("Оберіть пацієнта", {"field": "patient_id"})
+                raise ValidationError("Select a patient", {"field": "patient_id"})
             patient = self._patients.get_patient(patient_id)
             if patient is None:
-                raise NotFoundError("Пацієнта не знайдено")
+                raise NotFoundError("Patient not found")
             return patient
-        raise PermissionDenied("Лікар не може створювати записи")
+        raise PermissionDenied("A doctor cannot create appointments")
 
-    # ------------------------------------------------------- зміни стану
     def confirm(self, actor: User, appointment_id: int) -> AppointmentView:
         return self._transition(actor, appointment_id, CONFIRM, lambda a: a.confirm(), ev.AppointmentConfirmed)
 
@@ -108,30 +105,29 @@ class BookingFacade:
         with self._db.transaction():
             appt = self._get(appointment_id)
             self._policy.ensure(action, appt, actor, now, self._settings.load())
-            change(appt)                     # State: перехід виконує поточний об'єкт-стан
+            change(appt)
             appt.updated_at = now
             self._appointments.save_state(appt)
         view = self._appointments.get(appointment_id)
         self._bus.publish(event_cls(now, view, actor.role.value))
         return view
 
-    # ------------------------------------------------------------- читання
     def get_for(self, actor: User, appointment_id: int) -> AppointmentView:
         appt = self._get(appointment_id)
         if not self._policy.can_view(appt, actor):
-            raise PermissionDenied("Немає доступу до цього запису")
+            raise PermissionDenied("You do not have access to this appointment")
         return appt
 
     def allowed_actions(self, actor: User, appt: Appointment) -> list[str]:
         return self.actions_resolver(actor)(appt)
 
     def actions_resolver(self, actor: User) -> Callable[[Appointment], list[str]]:
-        """Повертає функцію для швидкого обчислення дозволених дій у списках."""
+        """Returns a function that quickly computes the allowed actions for lists."""
         now, settings = self._clock.now(), self._settings.load()
         return lambda appt: self._policy.allowed_actions(appt, actor, now, settings)
 
     def _get(self, appointment_id: int) -> AppointmentView:
         appt = self._appointments.get(appointment_id)
         if appt is None:
-            raise NotFoundError("Запис не знайдено")
+            raise NotFoundError("Appointment not found")
         return appt

@@ -1,4 +1,4 @@
-"""Репозиторій налаштувань клініки (таблиця ключ-значення)."""
+"""Clinic settings repository (key-value table)."""
 from __future__ import annotations
 
 from app.domain.settings import ClinicSettings

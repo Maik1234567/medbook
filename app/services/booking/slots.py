@@ -1,4 +1,4 @@
-"""Обчислення вільних слотів для запису."""
+"""Computing free booking slots."""
 from __future__ import annotations
 
 from dataclasses import dataclass

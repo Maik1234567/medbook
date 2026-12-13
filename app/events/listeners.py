@@ -1,4 +1,4 @@
-"""Конкретні спостерігачі (Observers) доменних подій."""
+"""Concrete observers of domain events."""
 from __future__ import annotations
 
 from app.domain.entities import Message, Patient
@@ -9,14 +9,12 @@ from app.notifications.factory import NotifierFactory
 from . import events as ev
 from .event_bus import EventBus, EventSubscriber
 
-# Які події дублюються зовнішніми каналами (e-mail / SMS) за вибором пацієнта.
-# Решта — лише в особистому кабінеті.
 EXTERNAL_CHANNEL_EVENTS = (ev.AppointmentBooked, ev.AppointmentConfirmed,
                            ev.AppointmentCancelled, ev.AppointmentReminderDue)
 
 
 class NotificationListener(EventSubscriber):
-    """Надсилає пацієнтам і лікарям повідомлення про зміни записів."""
+    """Notifies patients and doctors about appointment changes."""
 
     def __init__(self, users, factory: NotifierFactory, settings_repo) -> None:
         self._users = users
@@ -34,7 +32,6 @@ class NotificationListener(EventSubscriber):
             self._notify_patient(event)
             self._notify_doctor(event)
 
-    # -------------------------------------------------------------------
     def _send(self, channels, user, subject: str, body: str, event_name: str) -> None:
         message = Message(user_id=user.id, subject=subject, body=body, event=event_name,
                           email=user.email, phone=user.phone)
@@ -59,7 +56,7 @@ class NotificationListener(EventSubscriber):
         self._send(channels, patient, *rendered, event.event_name())
 
     def _notify_doctor(self, event: ev.AppointmentEvent) -> None:
-        if event.actor == "doctor":  # лікар сам виконав дію — повідомляти не треба
+        if event.actor == "doctor":
             return
         rendered = templates.doctor_message(event)
         doctor = self._users.get(event.appointment.doctor_id)
@@ -68,7 +65,7 @@ class NotificationListener(EventSubscriber):
 
 
 class AuditLogListener(EventSubscriber):
-    """Записує кожну доменну подію в журнал аудиту."""
+    """Writes every domain event to the audit log."""
 
     def __init__(self, audit_repo) -> None:
         self._audit = audit_repo

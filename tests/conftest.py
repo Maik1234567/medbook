@@ -1,4 +1,4 @@
-"""Спільні фікстури тестів: окрема тимчасова БД і «заморожений» час."""
+"""Shared test fixtures: a separate temporary database and "frozen" time."""
 from __future__ import annotations
 
 from datetime import date, datetime, time
@@ -12,7 +12,7 @@ from app.domain.entities import Admin, Doctor, Patient, Specialization, WorkingH
 from app.events.event_bus import EventBus
 from app.infrastructure.database import Database
 
-NOW = datetime(2026, 12, 7, 8, 0)  # понеділок, 08:00
+NOW = datetime(2026, 12, 7, 8, 0)
 PASSWORD = "secret123"
 
 
@@ -45,18 +45,18 @@ def client(app):
 
 @pytest.fixture
 def world(container):
-    """Мінімальний набір даних: спеціалізація, лікар (пн–пт 9–12, 30 хв), два пацієнти, адмін."""
+    """Minimal data set: a specialization, a doctor (Mon-Fri 9-12, 30 min), two patients, an admin."""
     c = container
     pw = c.hasher.hash(PASSWORD)
-    spec = c.specializations.add(Specialization(name="Терапевт"))
+    spec = c.specializations.add(Specialization(name="General practitioner"))
     doctor = c.users.add(Doctor(
-        email="doc@test.ua", full_name="Лікар Тест", password_hash=pw, specialization_id=spec.id, room="101",
+        email="doc@test.ua", full_name="Test Doctor", password_hash=pw, specialization_id=spec.id, room="101",
         created_at=NOW, slot_minutes=30, working_hours=[WorkingHours(d, time(9), time(12)) for d in range(5)]))
-    patient = c.users.add(Patient(email="pat@test.ua", full_name="Пацієнт Перший", phone="+380671234567",
+    patient = c.users.add(Patient(email="pat@test.ua", full_name="First Patient", phone="+380671234567",
                                   password_hash=pw, birth_date=date(1990, 1, 1), created_at=NOW))
-    other = c.users.add(Patient(email="other@test.ua", full_name="Пацієнт Другий", phone="+380501234567",
+    other = c.users.add(Patient(email="other@test.ua", full_name="Second Patient", phone="+380501234567",
                                 password_hash=pw, created_at=NOW))
-    admin = c.users.add(Admin(email="admin@test.ua", full_name="Адмін", password_hash=pw, created_at=NOW))
+    admin = c.users.add(Admin(email="admin@test.ua", full_name="Admin", password_hash=pw, created_at=NOW))
     return {
         "spec": spec,
         "doctor": c.doctors.get_doctor(doctor.id),

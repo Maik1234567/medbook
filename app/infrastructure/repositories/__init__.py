@@ -1,4 +1,4 @@
-"""Репозиторії — шар доступу до даних."""
+"""Repositories: the data access layer."""
 from .appointments import AppointmentFilter, AppointmentRepository
 from .notifications import AuditLogRepository, NotificationRepository
 from .settings import SettingsRepository

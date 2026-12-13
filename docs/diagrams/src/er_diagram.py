@@ -1,4 +1,4 @@
-"""ER-діаграма бази даних MedBook (Graphviz)."""
+"""ER diagram of the MedBook database (Graphviz)."""
 import subprocess
 from pathlib import Path
 

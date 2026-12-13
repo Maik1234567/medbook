@@ -1,8 +1,8 @@
-"""GoF Template Method: спільний алгоритм побудови будь-якого звіту.
+"""GoF Template Method: the common algorithm for building any report.
 
-``generate()`` фіксує послідовність кроків (перевірити параметри → вибрати
-дані → агрегувати → підготувати графік і підсумки), а підкласи реалізують
-лише кроки, специфічні для свого звіту.
+``generate()`` fixes the sequence of steps (validate parameters -> select
+data -> aggregate -> prepare the chart and totals), while subclasses implement
+only the steps specific to their report.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ class ReportResult:
         writer.writerow([c["title"] for c in self.columns])
         for row in self.rows:
             writer.writerow([row.get(c["key"], "") for c in self.columns])
-        return "﻿" + buf.getvalue()  # BOM, щоб Excel коректно показав кирилицю
+        return "﻿" + buf.getvalue()
 
 
 class ReportTemplate(ABC):
@@ -54,7 +54,7 @@ class ReportTemplate(ABC):
     default_group_by: Optional[str] = None
 
     def generate(self, params: ReportParams) -> ReportResult:
-        """Шаблонний метод — не перевизначається в підкласах."""
+        """Template method: not overridden in subclasses."""
         params = self.validate(params)
         raw = self.fetch(params)
         rows = self.aggregate(raw, params)
@@ -64,12 +64,11 @@ class ReportTemplate(ABC):
             columns=self.columns(params), rows=rows,
             chart=self.chart(rows, params), summary=self.summary(rows, raw, params))
 
-    # ---- кроки зі спільною реалізацією (hooks) -------------------------
     def validate(self, params: ReportParams) -> ReportParams:
         if params.start > params.end:
-            raise ValidationError("Дата початку періоду пізніша за дату завершення")
+            raise ValidationError("The period start date is after the end date")
         if (params.end - params.start).days > MAX_RANGE_DAYS:
-            raise ValidationError("Період звіту не може перевищувати 3 роки")
+            raise ValidationError("The report period cannot exceed 3 years")
         if params.group_by is None:
             params.group_by = self.default_group_by
         return params
@@ -77,7 +76,6 @@ class ReportTemplate(ABC):
     def summary(self, rows: list[dict], raw: Any, params: ReportParams) -> dict:
         return {}
 
-    # ---- кроки, які реалізують підкласи -------------------------------
     @abstractmethod
     def fetch(self, params: ReportParams) -> Any: ...
 

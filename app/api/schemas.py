@@ -1,4 +1,4 @@
-"""Схеми вхідних даних REST API (DTO) з валідацією через pydantic."""
+"""REST API input schemas (DTOs) validated with pydantic."""
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -93,7 +93,7 @@ class PatientPatchIn(Schema):
 
 
 class PatientAdminCreateIn(Schema):
-    """Реєстрація пацієнта адміністратором (наприклад, коли пацієнт телефонує до клініки)."""
+    """Patient registration by an administrator (e.g. when the patient calls the clinic)."""
     full_name: str = Field(min_length=3, max_length=120)
     email: str = Field(pattern=EMAIL, max_length=120)
     phone: str = Field(pattern=PHONE)
@@ -127,24 +127,24 @@ class SettingsIn(Schema):
 
 
 FIELD_LABELS = {
-    "full_name": "ПІБ", "email": "E-mail", "phone": "Телефон", "birth_date": "Дата народження",
-    "password": "Пароль", "starts_at": "Час прийому", "doctor_id": "Лікар", "name": "Назва",
-    "specialization_id": "Спеціалізація", "slot_minutes": "Тривалість прийому",
-    "experience_years": "Стаж", "start": "Початок", "end": "Кінець", "weekday": "День тижня",
+    "full_name": "Full name", "email": "E-mail", "phone": "Phone", "birth_date": "Date of birth",
+    "password": "Password", "starts_at": "Appointment time", "doctor_id": "Doctor", "name": "Name",
+    "specialization_id": "Specialization", "slot_minutes": "Appointment length",
+    "experience_years": "Experience", "start": "Start", "end": "End", "weekday": "Weekday",
 }
 
 ERROR_MESSAGES = {
-    "missing": "Обов'язкове поле", "string_pattern_mismatch": "Некоректний формат",
-    "string_too_short": "Занадто коротке значення", "string_too_long": "Занадто довге значення",
-    "date_from_datetime_parsing": "Некоректна дата", "date_parsing": "Некоректна дата",
-    "datetime_parsing": "Некоректні дата й час", "datetime_from_date_parsing": "Некоректні дата й час",
-    "int_parsing": "Має бути цілим числом", "greater_than_equal": "Значення замале",
-    "less_than_equal": "Значення завелике", "literal_error": "Недопустиме значення",
+    "missing": "Required field", "string_pattern_mismatch": "Invalid format",
+    "string_too_short": "Value is too short", "string_too_long": "Value is too long",
+    "date_from_datetime_parsing": "Invalid date", "date_parsing": "Invalid date",
+    "datetime_parsing": "Invalid date and time", "datetime_from_date_parsing": "Invalid date and time",
+    "int_parsing": "Must be a whole number", "greater_than_equal": "Value is too small",
+    "less_than_equal": "Value is too large", "literal_error": "Value is not allowed",
 }
 
 
 def parse(model: Type[M], data: Any, *, partial_fields: bool = False) -> M:
-    """Перетворює помилки pydantic на доменну ValidationError з полями."""
+    """Converts pydantic errors into a domain ValidationError with per-field details."""
     try:
         return model.model_validate(data if data is not None else {})
     except PydanticError as exc:
@@ -155,5 +155,5 @@ def parse(model: Type[M], data: Any, *, partial_fields: bool = False) -> M:
         first = exc.errors()[0]
         field_name = str(first["loc"][-1]) if first["loc"] else ""
         label = FIELD_LABELS.get(field_name, field_name)
-        raise ValidationError(f"Перевірте поле «{label}»" if label else "Некоректні дані запиту",
+        raise ValidationError(f"Check the '{label}' field" if label else "Invalid request data",
                               {"fields": fields}) from exc

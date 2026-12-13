@@ -1,4 +1,4 @@
-"""Допоміжні функції для обробки параметрів запитів."""
+"""Helpers for parsing request parameters."""
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -14,7 +14,7 @@ def json_body() -> dict:
     if data is None:
         return {}
     if not isinstance(data, (dict, list)):
-        raise ValidationError("Очікується JSON-об'єкт")
+        raise ValidationError("Expected a JSON object")
     return data
 
 
@@ -25,7 +25,7 @@ def arg_date(name: str, default: Optional[date] = None) -> Optional[date]:
     try:
         return date.fromisoformat(value)
     except ValueError as exc:
-        raise ValidationError(f"Параметр «{name}» має бути датою у форматі РРРР-ММ-ДД") from exc
+        raise ValidationError(f"Parameter '{name}' must be a date in YYYY-MM-DD format") from exc
 
 
 def arg_int(name: str) -> Optional[int]:
@@ -35,7 +35,7 @@ def arg_int(name: str) -> Optional[int]:
     try:
         return int(value)
     except ValueError as exc:
-        raise ValidationError(f"Параметр «{name}» має бути числом") from exc
+        raise ValidationError(f"Parameter '{name}' must be a number") from exc
 
 
 def day_start(d: date) -> datetime:

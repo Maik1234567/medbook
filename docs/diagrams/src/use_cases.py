@@ -1,4 +1,4 @@
-"""Use Case діаграма MedBook (ручне розміщення для читабельності)."""
+"""MedBook use case diagram (manual layout for readability)."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -32,7 +32,7 @@ def uc(key, col, y, text, strong=False):
     UC[key] = (x, y)
 
 def edge_point(key, toward):
-    """Точка на межі еліпса в напрямку toward."""
+    """Point on the ellipse boundary in the direction of toward."""
     import math
     cx, cy = UC[key]; tx, ty = toward
     ang = math.atan2(ty - cy, tx - cx)
@@ -44,7 +44,6 @@ def assoc(actor_pos, key, side):
     ax_, ay = actor_pos
     start = (ax_ + (0.45 if side == "L" else -0.45), ay + 0.2)
     cx, cy = UC[key]
-    # кріпимо лінію до крайньої точки еліпса з боку актора: так лінії не перетинають інші прецеденти
     if (side == "L" and cx < 8) or (side == "R" and cx > 8):
         end = (cx - EW / 2 if side == "L" else cx + EW / 2, cy)
     else:
@@ -59,48 +58,45 @@ def dep(src, dst, label, label_pos=0.5, dx=0, dy=0.13):
     ax.text(mx, my, label, fontsize=FS - 0.9, color="#1f4e79", ha="center", va="bottom", zorder=5,
             bbox=dict(boxstyle="round,pad=0.08", fc="#f7fbfd", ec="none"))
 
-# --- межа системи ---------------------------------------------------------------
 ax.add_patch(FancyBboxPatch((3.25, 1.75), 9.5, 18.75, boxstyle="round,pad=0.02,rounding_size=0.3",
                             facecolor="#f7fbfd", edgecolor="#2c6e8f", lw=1.3, zorder=1))
-ax.text(8.0, 20.05, "MedBook — система онлайн-запису до лікаря", ha="center", fontsize=FS + 1.6, fontweight="bold",
+ax.text(8.0, 20.05, "MedBook: online doctor booking system", ha="center", fontsize=FS + 1.6, fontweight="bold",
         color="#1f4e79")
 
-# --- прецеденти ----------------------------------------------------------------
-uc("browse", "A", 19.1, "Переглянути каталог лікарів\nза спеціалізаціями")
-uc("register", "A", 17.95, "Зареєструватися")
-uc("slots", "A", 16.8, "Переглянути вільний\nчас лікаря")
-uc("book", "A", 15.4, "Записатися на прийом", strong=True)
-uc("cancel", "A", 14.2, "Скасувати запис")
-uc("my", "A", 13.0, "Переглянути свої записи\nта висновки лікаря")
-uc("profile", "A", 11.8, "Редагувати профіль\nі канал сповіщень")
-uc("notif", "A", 10.6, "Переглянути сповіщення")
-uc("login", "A", 9.0, "Увійти в систему", strong=True)
-uc("schedule", "A", 7.4, "Переглянути розклад\nприйомів")
-uc("confirm", "A", 6.2, "Підтвердити запис")
-uc("complete", "A", 5.0, "Завершити прийом\n(висновок лікаря)")
-uc("noshow", "A", 3.8, "Позначити неявку\nпацієнта")
-uc("dhist", "A", 2.6, "Переглянути історію\nприйомів")
+uc("browse", "A", 19.1, "Browse the doctor catalog\nby specialization")
+uc("register", "A", 17.95, "Sign up")
+uc("slots", "A", 16.8, "View the doctor's\nfree times")
+uc("book", "A", 15.4, "Book an appointment", strong=True)
+uc("cancel", "A", 14.2, "Cancel an appointment")
+uc("my", "A", 13.0, "View own appointments\nand doctor's conclusions")
+uc("profile", "A", 11.8, "Edit profile\nand notification channel")
+uc("notif", "A", 10.6, "View notifications")
+uc("login", "A", 9.0, "Sign in", strong=True)
+uc("schedule", "A", 7.4, "View appointment\nschedule")
+uc("confirm", "A", 6.2, "Confirm an appointment")
+uc("complete", "A", 5.0, "Complete an appointment\n(doctor's conclusion)")
+uc("noshow", "A", 3.8, "Mark a patient\nno-show")
+uc("dhist", "A", 2.6, "View appointment\nhistory")
 
-uc("search", "B", 19.1, "Шукати лікаря за ПІБ\nабо спеціалізацією")
-uc("send", "B", 17.95, "Надіслати сповіщення\n(e-mail / SMS / кабінет)")
-uc("remind", "B", 16.8, "Надіслати нагадування\nпро прийом")
-uc("check", "B", 15.4, "Перевірити правила запису\n(графік, слот, ліміти)")
-uc("appts", "B", 14.2, "Керувати записами\n(запис за пацієнта)")
-uc("doctors", "B", 13.0, "Керувати лікарями\nта їхнім графіком")
-uc("specs", "B", 11.8, "Керувати спеціалізаціями")
-uc("patients", "B", 10.6, "Керувати пацієнтами")
-uc("settings", "B", 7.4, "Налаштувати параметри\nклініки")
-uc("log", "B", 6.2, "Переглядати журнал\nсповіщень і подій")
-uc("reports", "B", 5.0, "Формувати звіти")
-uc("csv", "B", 3.8, "Експортувати звіт у CSV")
+uc("search", "B", 19.1, "Search for a doctor by name\nor specialization")
+uc("send", "B", 17.95, "Send a notification\n(e-mail / SMS / in-app)")
+uc("remind", "B", 16.8, "Send an appointment\nreminder")
+uc("check", "B", 15.4, "Check booking rules\n(schedule, slot, limits)")
+uc("appts", "B", 14.2, "Manage appointments\n(book for a patient)")
+uc("doctors", "B", 13.0, "Manage doctors\nand their schedules")
+uc("specs", "B", 11.8, "Manage specializations")
+uc("patients", "B", 10.6, "Manage patients")
+uc("settings", "B", 7.4, "Configure clinic\nsettings")
+uc("log", "B", 6.2, "View the notification\nand event logs")
+uc("reports", "B", 5.0, "Generate reports")
+uc("csv", "B", 3.8, "Export a report to CSV")
 
-# --- актори ----------------------------------------------------------------------
-guest = actor(1.3, 18.0, "Гість")
-patient = actor(1.3, 12.6, "Пацієнт")
-doctor = actor(1.3, 5.2, "Лікар")
-gateway = actor(14.7, 17.75, "Сервіс\ne-mail / SMS")
-sched = actor(14.7, 15.2, "Планувальник\nнагадувань")
-admin = actor(14.7, 9.0, "Адміністратор")
+guest = actor(1.3, 18.0, "Guest")
+patient = actor(1.3, 12.6, "Patient")
+doctor = actor(1.3, 5.2, "Doctor")
+gateway = actor(14.7, 17.75, "E-mail / SMS\nservice")
+sched = actor(14.7, 15.2, "Reminder\nscheduler")
+admin = actor(14.7, 9.0, "Administrator")
 
 for k in ("browse", "register", "slots"):
     assoc(guest, k, "L")
@@ -113,13 +109,11 @@ for k in ("remind", "appts", "doctors", "specs", "patients", "login", "settings"
 assoc(sched, "remind", "R")
 assoc(gateway, "send", "R")
 
-# узагальнення: Пацієнт — це Гість, що увійшов у систему
 ax.add_patch(FancyArrowPatch((1.3, 13.55), (1.3, 16.85), arrowstyle="-|>,head_length=7,head_width=4",
                              color="#333", lw=0.8, mutation_scale=1, fill=False))
 ax.add_patch(FancyArrowPatch((1.3, 13.55), (1.3, 16.85), arrowstyle="-|>,head_length=7,head_width=4",
                              facecolor="white", edgecolor="#333", lw=0.8, mutation_scale=1))
 
-# --- include / extend -------------------------------------------------------------
 dep("book", "slots", "«include»", dx=0.55, dy=-0.12)
 dep("book", "check", "«include»")
 dep("appts", "check", "«include»", dx=0.6, dy=-0.12)

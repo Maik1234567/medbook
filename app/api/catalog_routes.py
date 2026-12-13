@@ -1,4 +1,4 @@
-"""REST: публічний каталог лікарів і вільні слоти."""
+"""REST: public doctor catalog and free slots."""
 from flask import jsonify, request
 
 from app.domain.errors import NotFoundError, ValidationError
@@ -32,7 +32,7 @@ def doctors():
 def doctor(doctor_id: int):
     d = container().doctors.get_doctor(doctor_id)
     if d is None or not d.is_active:
-        raise NotFoundError("Лікаря не знайдено")
+        raise NotFoundError("Doctor not found")
     return jsonify(doctor_to_dict(d))
 
 
@@ -40,7 +40,7 @@ def doctor(doctor_id: int):
 def doctor_slots(doctor_id: int):
     day = arg_date("date")
     if day is None:
-        raise ValidationError("Вкажіть дату: ?date=РРРР-ММ-ДД")
+        raise ValidationError("Specify a date: ?date=YYYY-MM-DD")
     doc, slots = container().booking.available_slots(doctor_id, day)
     return jsonify(doctor_id=doc.id, date=day.isoformat(), slot_minutes=doc.slot_minutes,
                    slots=[slot_to_dict(s) for s in slots])

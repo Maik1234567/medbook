@@ -1,4 +1,3 @@
-// REST-клієнт: єдина точка доступу до бекенду (/api/v1), додає JWT і перетворює помилки на ApiError.
 import { auth } from './store.js';
 
 export class ApiError extends Error {
@@ -45,7 +44,7 @@ export class ApiClient {
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
-      throw new ApiError(0, 'network_error', "Немає з'єднання з сервером. Перевірте, чи запущено бекенд.");
+      throw new ApiError(0, 'network_error', 'Cannot connect to the server. Check that the backend is running.');
     }
 
     if (response.status === 204) return null;
@@ -65,7 +64,7 @@ export class ApiClient {
       throw new ApiError(
         response.status,
         error.code || 'http_error',
-        error.message || `Помилка сервера (${response.status})`,
+        error.message || `Server error (${response.status})`,
         error.details || {},
       );
     }
@@ -78,15 +77,14 @@ export class ApiClient {
   patch(path, body = {}) { return this.request('PATCH', path, { body }); }
   delete(path) { return this.request('DELETE', path); }
 
-  /** Завантажує файл (наприклад, CSV-звіт) з авторизацією і зберігає його. */
   async download(path, query, filename) {
     let response;
     try {
       response = await fetch(this.buildUrl(path, query), { headers: this.headers(false, '*/*') });
     } catch {
-      throw new ApiError(0, 'network_error', "Немає з'єднання з сервером.");
+      throw new ApiError(0, 'network_error', 'Cannot connect to the server.');
     }
-    if (!response.ok) throw new ApiError(response.status, 'download_failed', 'Не вдалося завантажити файл');
+    if (!response.ok) throw new ApiError(response.status, 'download_failed', 'Could not download the file');
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

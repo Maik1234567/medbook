@@ -1,4 +1,4 @@
-"""Перетворення доменних об'єктів у JSON-відповіді."""
+"""Conversion of domain objects into JSON responses."""
 from __future__ import annotations
 
 from datetime import datetime

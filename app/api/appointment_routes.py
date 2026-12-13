@@ -1,4 +1,4 @@
-"""REST: записи на прийом і переходи між їхніми станами."""
+"""REST: appointments and transitions between their states."""
 from flask import jsonify
 
 from app.domain.enums import Role

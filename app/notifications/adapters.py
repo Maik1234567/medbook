@@ -1,7 +1,7 @@
-"""GoF Adapter: пристосовують сторонні клієнти до інтерфейсу Notifier.
+"""GoF Adapter: fit third-party clients to the Notifier interface.
 
-Решта системи працює лише з Notifier.send(Message). Якщо клініка змінить
-SMS-провайдера, достатньо написати новий адаптер (Protected Variations).
+The rest of the system works only with Notifier.send(Message). If the clinic
+changes its SMS provider, a new adapter is enough (Protected Variations).
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ class EmailNotifierAdapter(Notifier):
 
     def send(self, message: Message) -> DeliveryResult:
         if not message.email:
-            return DeliveryResult(False, info="Немає e-mail адреси")
+            return DeliveryResult(False, info="No e-mail address")
         mime = EmailMessage()
         mime["From"] = self._sender
         mime["To"] = message.email
@@ -52,7 +52,7 @@ class SmsNotifierAdapter(Notifier):
     def send(self, message: Message) -> DeliveryResult:
         phone = self.normalize_phone(message.phone)
         if len(phone) < 11:
-            return DeliveryResult(False, info="Немає коректного номера телефону")
+            return DeliveryResult(False, info="No valid phone number")
         text = f"{message.subject}. {message.body}"[: self.MAX_LEN]
         response = self._gateway.post_message({"recipients": [phone],
                                                "sms": {"sender": self._sender, "text": text}})

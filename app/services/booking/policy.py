@@ -1,7 +1,7 @@
-"""Права доступу до записів: хто й коли може виконати дію над записом.
+"""Appointment access rules: who may perform an action on an appointment, and when.
 
-Стан запису (State) визначає, які переходи можливі в принципі, а політика —
-які з них дозволені конкретному користувачу зараз.
+The appointment's state (State) defines which transitions are possible at all,
+while the policy defines which of them a particular user may perform right now.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ class AppointmentPolicy:
             actions = {CANCEL} if appt.hours_until_start(now) >= settings.cancel_min_hours else set()
         else:
             actions = set()
-        if appt.starts_at.date() > now.date():  # завершити можна лише в день прийому або пізніше
+        if appt.starts_at.date() > now.date():
             actions -= {COMPLETE, NO_SHOW}
         return actions
 
@@ -46,15 +46,15 @@ class AppointmentPolicy:
     def ensure(self, action: str, appt: Appointment, user: User, now: datetime,
                settings: ClinicSettings) -> None:
         if not self.can_view(appt, user):
-            raise PermissionDenied("Немає доступу до цього запису")
+            raise PermissionDenied("You do not have access to this appointment")
         if not appt.state.can(action):
-            return  # об'єкт-стан сам згенерує InvalidTransitionError з поясненням
+            return
         if action in self._role_actions(appt, user, now, settings):
             return
         if user.role is Role.PATIENT and action == CANCEL:
             raise ValidationError(
-                f"Скасувати запис онлайн можна не пізніше ніж за {settings.cancel_min_hours} год до прийому. "
-                f"Зателефонуйте до реєстратури: {settings.clinic_phone}")
+                f"An appointment can be cancelled online no later than {settings.cancel_min_hours} h before it starts. "
+                f"Please call reception: {settings.clinic_phone}")
         if action in (COMPLETE, NO_SHOW) and appt.starts_at.date() > now.date():
-            raise ValidationError("Позначити результат прийому можна лише в день прийому або пізніше")
-        raise PermissionDenied("Недостатньо прав для цієї дії")
+            raise ValidationError("The outcome of an appointment can only be recorded on the day of the appointment or later")
+        raise PermissionDenied("Insufficient permissions for this action")

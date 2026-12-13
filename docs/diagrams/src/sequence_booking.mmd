@@ -1,8 +1,8 @@
 sequenceDiagram
     autonumber
-    actor P as Пацієнт (браузер)
+    actor P as Patient (browser)
     participant UI as SPA: ApiClient
-    participant C as REST-контролер<br/>POST /appointments
+    participant C as REST controller<br/>POST /appointments
     participant F as BookingFacade<br/>«Facade»
     participant V as BookingValidator<br/>«Chain of Resp.»
     participant B as AppointmentBuilder<br/>«Builder»
@@ -12,16 +12,16 @@ sequenceDiagram
     participant L as NotificationListener
     participant N as Notifier (Email/SMS)<br/>«Factory+Decorator+Adapter»
 
-    P->>UI: обирає лікаря, слот, причину
+    P->>UI: chooses a doctor, slot, reason
     UI->>C: POST /api/v1/appointments (JWT)
-    C->>C: @auth_required, валідація DTO (pydantic)
+    C->>C: @auth_required, DTO validation (pydantic)
     C->>F: book(actor, doctor_id, starts_at, reason)
     F->>DB: BEGIN IMMEDIATE
     F->>V: validate(BookingContext)
-    loop 8 правил ланцюжка
+    loop 8 rules in the chain
         V->>V: check(ctx) → next.validate(ctx)
     end
-    V-->>F: OK (або BookingRejected → 409)
+    V-->>F: OK (or BookingRejected → 409)
     F->>B: for_patient().with_doctor().starting_at().with_reason().build()
     B-->>F: Appointment (status = scheduled)
     F->>R: add(appointment)
@@ -30,7 +30,7 @@ sequenceDiagram
     F->>E: publish(AppointmentBooked)
     E->>L: handle(event)
     L->>N: NotifierFactory.get(channel).send(message)
-    N-->>L: DeliveryResult (+ запис у notifications)
+    N-->>L: DeliveryResult (+ record in notifications)
     F-->>C: AppointmentView
     C-->>UI: 201 Created + JSON
-    UI-->>P: «Запис створено», сповіщення в кабінеті
+    UI-->>P: "Appointment booked", in-app notification

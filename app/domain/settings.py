@@ -1,4 +1,4 @@
-"""Налаштування клініки, які адміністратор змінює через адмін-панель."""
+"""Clinic settings that the administrator changes in the admin panel."""
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, fields
@@ -6,13 +6,13 @@ from dataclasses import asdict, dataclass, fields
 
 @dataclass
 class ClinicSettings:
-    reminder_hours_before: int = 24      # за скільки годин надсилати нагадування
-    booking_horizon_days: int = 30       # на скільки днів уперед можна записатися
-    max_active_appointments: int = 5     # ліміт активних записів одного пацієнта
-    cancel_min_hours: int = 2            # пацієнт може скасувати не пізніше ніж за N год
+    reminder_hours_before: int = 24
+    booking_horizon_days: int = 30
+    max_active_appointments: int = 5
+    cancel_min_hours: int = 2
     clinic_name: str = "MedBook"
     clinic_phone: str = "+380 32 000 00 00"
-    clinic_address: str = "м. Львів, вул. Степана Бандери, 12"
+    clinic_address: str = "12 Stepana Bandery St, Lviv"
 
     def to_dict(self) -> dict:
         return asdict(self)

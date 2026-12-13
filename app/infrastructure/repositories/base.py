@@ -1,10 +1,10 @@
-"""Базовий репозиторій (патерн Repository + GoF Template Method).
+"""Base repository (Repository pattern + GoF Template Method).
 
-Репозиторій ізолює SQL від бізнес-логіки: сервіси працюють з доменними
-об'єктами і не знають, як вони зберігаються (GRASP Pure Fabrication,
-Low Coupling). Базовий клас задає скелет вибірки (``_fetch_one`` /
-``_fetch_all``), а підкласи визначають лише крок ``_to_entity`` —
-перетворення рядка БД на сутність.
+A repository isolates SQL from business logic: services work with domain
+objects and do not know how they are stored (GRASP Pure Fabrication,
+Low Coupling). The base class defines the query skeleton (``_fetch_one`` /
+``_fetch_all``), and subclasses define only the ``_to_entity`` step:
+turning a database row into an entity.
 """
 from __future__ import annotations
 
@@ -44,7 +44,6 @@ class BaseRepository(ABC, Generic[T]):
     def __init__(self, db: Database) -> None:
         self.db = db
 
-    # ---- шаблонний метод: скелет однаковий, крок _to_entity — у підкласах
     def _fetch_one(self, sql: str, params: Any = ()) -> Optional[T]:
         row = self.db.query_one(sql, params)
         return self._to_entity(row) if row is not None else None
@@ -53,5 +52,5 @@ class BaseRepository(ABC, Generic[T]):
         return [self._to_entity(row) for row in self.db.query_all(sql, params)]
 
     @abstractmethod
-    def _to_entity(self, row: sqlite3.Row) -> T:  # pragma: no cover - абстрактний
+    def _to_entity(self, row: sqlite3.Row) -> T:  # pragma: no cover
         ...

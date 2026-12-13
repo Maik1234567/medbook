@@ -1,4 +1,4 @@
-"""Перелічувані типи предметної області."""
+"""Domain enumerations."""
 from __future__ import annotations
 
 from enum import Enum
@@ -11,11 +11,11 @@ class Role(str, Enum):
 
 
 class AppointmentStatus(str, Enum):
-    SCHEDULED = "scheduled"   # заплановано пацієнтом
-    CONFIRMED = "confirmed"   # підтверджено лікарем / реєстратурою
-    COMPLETED = "completed"   # прийом відбувся
-    CANCELLED = "cancelled"   # скасовано
-    NO_SHOW = "no_show"       # пацієнт не з'явився
+    SCHEDULED = "scheduled"
+    CONFIRMED = "confirmed"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+    NO_SHOW = "no_show"
 
     @classmethod
     def active(cls) -> tuple["AppointmentStatus", ...]:
@@ -29,7 +29,7 @@ class NotificationChannel(str, Enum):
 
 
 class ChannelPreference(str, Enum):
-    """Яким каналом пацієнт хоче отримувати нагадування."""
+    """Channel through which the patient wants to receive reminders."""
     EMAIL = "email"
     SMS = "sms"
     BOTH = "both"

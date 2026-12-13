@@ -1,4 +1,3 @@
-// Кабінет лікаря: розклад на день і тиждень, дії із записами (підтвердити/завершити/неявка/скасувати).
 import { api } from '../api.js';
 import { auth } from '../store.js';
 import {
@@ -44,7 +43,7 @@ export default async function doctorSchedule({ query }) {
         return h('button', { type: 'button', class: `week-day ${iso === current ? 'active' : ''} ${iso === today ? 'today' : ''}`, onclick: () => setDate(iso) },
           h('span', { class: 'wd' }, WEEKDAYS_SHORT[i]),
           h('span', { class: 'dd' }, d.getDate()),
-          h('span', { class: `cnt ${n ? '' : 'zero'}` }, n ? `${n} ${plural(n, ['прийом', 'прийоми', 'прийомів'])}` : 'вільно'));
+          h('span', { class: `cnt ${n ? '' : 'zero'}` }, n ? `${n} ${plural(n, ['appointment', 'appointments'])}` : 'free'));
       }));
     } catch {
       setChildren(weekStrip);
@@ -58,13 +57,13 @@ export default async function doctorSchedule({ query }) {
       const items = (await api.get('/me/appointments', { scope: 'all', date: current }))
         .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
       const count = (pred) => items.filter(pred).length;
-      setChildren(statsRow, 
-        statTile('Записів на день', count((a) => a.status !== 'cancelled'), 'calendar', 'teal'),
-        statTile('Очікують підтвердження', count((a) => a.status === 'scheduled'), 'clock', 'blue'),
-        statTile('Підтверджено', count((a) => a.status === 'confirmed'), 'check', 'green'),
-        statTile('Завершено', count((a) => a.status === 'completed'), 'file', 'slate'));
+      setChildren(statsRow,
+        statTile('Appointments for the day', count((a) => a.status !== 'cancelled'), 'calendar', 'teal'),
+        statTile('Awaiting confirmation', count((a) => a.status === 'scheduled'), 'clock', 'blue'),
+        statTile('Confirmed', count((a) => a.status === 'confirmed'), 'check', 'green'),
+        statTile('Completed', count((a) => a.status === 'completed'), 'file', 'slate'));
       if (!items.length) {
-        setChildren(timeline, emptyState('На цей день записів немає', 'calendar'));
+        setChildren(timeline, emptyState('No appointments on this day', 'calendar'));
         return;
       }
       setChildren(timeline, ...items.map((a) => h('div', { class: `tl-row status-${a.status}` },
@@ -75,10 +74,10 @@ export default async function doctorSchedule({ query }) {
               h('h3', {}, a.patient_name),
               h('div', { class: 'meta-row' },
                 a.patient_phone ? h('span', {}, icon('phone', 14), a.patient_phone) : null,
-                a.room ? h('span', {}, icon('door', 14), `Каб. ${a.room}`) : null)),
+                a.room ? h('span', {}, icon('door', 14), `Room ${a.room}`) : null)),
             statusBadge(a.status)),
-          a.reason ? h('p', { class: 'appt-reason' }, h('b', {}, 'Скарги: '), a.reason) : null,
-          a.doctor_notes ? h('div', { class: 'doctor-notes' }, h('div', { class: 'dn-title' }, icon('file', 14), 'Висновок'), h('p', {}, a.doctor_notes)) : null,
+          a.reason ? h('p', { class: 'appt-reason' }, h('b', {}, 'Complaints: '), a.reason) : null,
+          a.doctor_notes ? h('div', { class: 'doctor-notes' }, h('div', { class: 'dn-title' }, icon('file', 14), 'Conclusion'), h('p', {}, a.doctor_notes)) : null,
           appointmentActions(a, { onChange: refresh })))));
     } catch (e) {
       setChildren(timeline, errorBox(e));
@@ -94,12 +93,12 @@ export default async function doctorSchedule({ query }) {
 
   return h('div', { class: 'container page' },
     h('div', { class: 'page-header' },
-      h('div', {}, h('h1', {}, 'Мій розклад'), h('p', { class: 'muted' }, `${auth.user.full_name} · ${auth.user.specialization_name || 'лікар'}`)),
+      h('div', {}, h('h1', {}, 'My schedule'), h('p', { class: 'muted' }, `${auth.user.full_name} · ${auth.user.specialization_name || 'doctor'}`)),
       h('div', { class: 'date-nav' },
-        h('button', { type: 'button', class: 'icon-btn bordered', title: 'Попередній день', onclick: () => setDate(toISODate(addDays(parseLocal(current), -1))) }, icon('chevronLeft', 18)),
+        h('button', { type: 'button', class: 'icon-btn bordered', title: 'Previous day', onclick: () => setDate(toISODate(addDays(parseLocal(current), -1))) }, icon('chevronLeft', 18)),
         dateInput,
-        h('button', { type: 'button', class: 'icon-btn bordered', title: 'Наступний день', onclick: () => setDate(toISODate(addDays(parseLocal(current), 1))) }, icon('chevronRight', 18)),
-        h('button', { type: 'button', class: 'btn btn-outline', onclick: () => setDate(toISODate(new Date())) }, 'Сьогодні'))),
+        h('button', { type: 'button', class: 'icon-btn bordered', title: 'Next day', onclick: () => setDate(toISODate(addDays(parseLocal(current), 1))) }, icon('chevronRight', 18)),
+        h('button', { type: 'button', class: 'btn btn-outline', onclick: () => setDate(toISODate(new Date())) }, 'Today'))),
     weekStrip,
     statsRow,
     dayTitle,

@@ -1,4 +1,4 @@
-"""Облікові записи: реєстрація, вхід (JWT), профіль користувача."""
+"""Accounts: registration, login (JWT), user profile."""
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -38,14 +38,12 @@ class TokenService:
 
     def decode(self, token: str) -> int:
         try:
-            # Строк дії перевіряємо самі за годинником застосунку (Clock), а не за системним часом:
-            # так поведінка однакова в робочому режимі й у тестах із «замороженим» часом.
             payload = jwt.decode(token, self._secret, algorithms=["HS256"],
                                  options={"verify_exp": False, "verify_iat": False, "require": ["exp", "sub"]})
         except jwt.InvalidTokenError as exc:
-            raise AuthenticationError("Недійсний токен доступу") from exc
+            raise AuthenticationError("Invalid access token") from exc
         if int(payload["exp"]) <= int(self._clock.now().timestamp()):
-            raise AuthenticationError("Сесія завершилась, увійдіть знову")
+            raise AuthenticationError("Your session has expired, please sign in again")
         return int(payload["sub"])
 
 
@@ -60,9 +58,9 @@ class AuthService:
     def register_patient(self, full_name: str, email: str, phone: str, password: str,
                          birth_date: Optional[date]) -> tuple[str, Patient]:
         if self._users.email_exists(email):
-            raise ConflictError("Користувач з таким e-mail уже зареєстрований", {"field": "email"})
+            raise ConflictError("A user with this e-mail is already registered", {"field": "email"})
         if birth_date and birth_date > self._clock.today():
-            raise ValidationError("Дата народження не може бути в майбутньому", {"field": "birth_date"})
+            raise ValidationError("Date of birth cannot be in the future", {"field": "birth_date"})
         patient = UserFactory.create(Role.PATIENT, full_name=full_name, email=email, phone=phone,
                                      password_hash=self._hasher.hash(password), birth_date=birth_date,
                                      created_at=self._clock.now())
@@ -73,20 +71,20 @@ class AuthService:
     def login(self, email: str, password: str) -> tuple[str, User]:
         user = self._users.get_by_email(email)
         if user is None or not self._hasher.verify(user.password_hash, password):
-            raise AuthenticationError("Невірний e-mail або пароль")
+            raise AuthenticationError("Invalid e-mail or password")
         if not user.can_login():
-            raise AuthenticationError("Обліковий запис заблоковано. Зверніться до реєстратури.")
+            raise AuthenticationError("This account is blocked. Please contact reception.")
         return self._tokens.issue(user), user
 
     def user_from_token(self, token: str) -> User:
         user = self._users.get(self._tokens.decode(token))
         if user is None or not user.can_login():
-            raise AuthenticationError("Користувача не знайдено або заблоковано")
+            raise AuthenticationError("User not found or blocked")
         return user
 
 
 class ProfileService:
-    """Редагування власного профілю. Набір полів залежить від ролі."""
+    """Editing your own profile. The set of fields depends on the role."""
 
     def __init__(self, users, clock: Clock) -> None:
         self._users = users
@@ -100,7 +98,7 @@ class ProfileService:
         if isinstance(user, Patient):
             if "birth_date" in data:
                 if data["birth_date"] and data["birth_date"] > self._clock.today():
-                    raise ValidationError("Дата народження не може бути в майбутньому", {"field": "birth_date"})
+                    raise ValidationError("Date of birth cannot be in the future", {"field": "birth_date"})
                 user.birth_date = data["birth_date"]
             if data.get("preferred_channel"):
                 user.preferred_channel = ChannelPreference(data["preferred_channel"])

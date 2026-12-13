@@ -1,5 +1,5 @@
-"""Абстракція годинника (DIP): сервіси залежать від інтерфейсу Clock, тому в
-тестах можна «заморозити» час через FixedClock."""
+"""Clock abstraction (DIP): services depend on the Clock interface, so tests
+can "freeze" time with FixedClock."""
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

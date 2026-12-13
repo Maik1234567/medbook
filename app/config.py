@@ -1,7 +1,7 @@
-"""Конфігурація застосунку.
+"""Application configuration.
 
-Значення читаються зі змінних середовища, щоб один і той самий код
-працював локально, у тестах і на сервері (12-factor app).
+Values are read from environment variables so that the same code runs
+locally, in tests and on a server (12-factor app).
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def _load_dotenv(path: Path) -> None:
-    """Мінімальний завантажувач .env без зовнішніх залежностей."""
+    """Minimal .env loader without external dependencies."""
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():

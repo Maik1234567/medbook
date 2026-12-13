@@ -1,53 +1,53 @@
-"""Тексти сповіщень для пацієнтів і лікарів."""
+"""Notification texts for patients and doctors."""
 from __future__ import annotations
 
 from typing import Optional
 
 from app.events import events as ev
 
-WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "нд"]
+WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
 def human_dt(dt) -> str:
-    return f"{dt:%d.%m.%Y} ({WEEKDAYS[dt.weekday()]}) о {dt:%H:%M}"
+    return f"{WEEKDAYS[dt.weekday()]} {dt:%d.%m.%Y} at {dt:%H:%M}"
 
 
 PATIENT_TEMPLATES: dict[type, tuple[str, str]] = {
     ev.AppointmentBooked: (
-        "Запис на прийом створено",
-        "Ви записані до лікаря {doctor} ({spec}) на {when}, кабінет {room}. "
-        "Скасувати запис можна в особистому кабінеті."),
+        "Appointment booked",
+        "You are booked with {doctor} ({spec}) on {when}, room {room}. "
+        "You can cancel the appointment in your personal account."),
     ev.AppointmentConfirmed: (
-        "Запис підтверджено",
-        "Ваш запис до лікаря {doctor} на {when} підтверджено. Чекаємо на вас у кабінеті {room}."),
+        "Appointment confirmed",
+        "Your appointment with {doctor} on {when} is confirmed. We look forward to seeing you in room {room}."),
     ev.AppointmentCancelled: (
-        "Запис скасовано",
-        "Запис до лікаря {doctor} на {when} скасовано{by}. Ви можете обрати інший час на сайті."),
+        "Appointment cancelled",
+        "Your appointment with {doctor} on {when} has been cancelled{by}. You can choose another time on the website."),
     ev.AppointmentCompleted: (
-        "Прийом завершено",
-        "Дякуємо за візит до лікаря {doctor}. Висновок і рекомендації доступні в особистому кабінеті."),
+        "Appointment completed",
+        "Thank you for visiting {doctor}. The conclusion and recommendations are available in your personal account."),
     ev.AppointmentNoShow: (
-        "Пропущений прийом",
-        "Ви не з'явилися на прийом до лікаря {doctor} {when}. За потреби запишіться повторно."),
+        "Missed appointment",
+        "You did not attend your appointment with {doctor} on {when}. Please book again if needed."),
     ev.AppointmentReminderDue: (
-        "Нагадування про прийом",
-        "Нагадуємо: {when} у вас прийом у лікаря {doctor} ({spec}), кабінет {room}. "
-        "Якщо не зможете прийти, скасуйте запис в особистому кабінеті."),
+        "Appointment reminder",
+        "Reminder: on {when} you have an appointment with {doctor} ({spec}), room {room}. "
+        "If you cannot come, please cancel the appointment in your personal account."),
 }
 
 DOCTOR_TEMPLATES: dict[type, tuple[str, str]] = {
-    ev.AppointmentBooked: ("Новий запис", "{patient} записаний(-а) на {when}. Причина звернення: {reason}"),
-    ev.AppointmentCancelled: ("Запис скасовано", "Запис пацієнта {patient} на {when} скасовано{by}."),
+    ev.AppointmentBooked: ("New appointment", "{patient} has booked {when}. Reason for visit: {reason}"),
+    ev.AppointmentCancelled: ("Appointment cancelled", "The appointment of {patient} on {when} has been cancelled{by}."),
 }
 
-BY_LABELS = {"patient": " пацієнтом", "doctor": " лікарем", "admin": " реєстратурою"}
+BY_LABELS = {"patient": " by the patient", "doctor": " by the doctor", "admin": " by reception"}
 
 
 def _context(event: ev.AppointmentEvent) -> dict:
     a = event.appointment
     return {"doctor": a.doctor_name, "spec": a.specialization_name.lower(), "room": a.room or "—",
             "when": human_dt(a.starts_at), "patient": a.patient_name,
-            "reason": a.reason or "не вказано", "by": BY_LABELS.get(event.actor or "", "")}
+            "reason": a.reason or "not specified", "by": BY_LABELS.get(event.actor or "", "")}
 
 
 def _render(table: dict, event: ev.AppointmentEvent) -> Optional[tuple[str, str]]:
@@ -67,6 +67,6 @@ def doctor_message(event: ev.AppointmentEvent) -> Optional[tuple[str, str]]:
 
 
 def welcome_message(name: str, clinic: str) -> tuple[str, str]:
-    return (f"Ласкаво просимо до {clinic}",
-            f"Вітаємо, {name}! Тепер ви можете записуватися до лікарів онлайн і отримувати "
-            f"нагадування про прийоми.")
+    return (f"Welcome to {clinic}",
+            f"Hello, {name}! You can now book doctors online and receive "
+            f"appointment reminders.")

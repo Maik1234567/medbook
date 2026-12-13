@@ -1,4 +1,4 @@
-"""Нагадування про майбутні прийоми (e-mail / SMS / кабінет)."""
+"""Reminders about upcoming appointments (e-mail / SMS / in-app)."""
 from __future__ import annotations
 
 import logging
@@ -20,13 +20,13 @@ class ReminderService:
         self._clock = clock
 
     def send_due_reminders(self) -> int:
-        """Знаходить записи, що почнуться протягом N годин, і публікує подію
-        AppointmentReminderDue. Самі листи/SMS надсилає NotificationListener."""
+        """Finds appointments starting within N hours and publishes an
+        AppointmentReminderDue event. The e-mails/SMS themselves are sent by NotificationListener."""
         now = self._clock.now()
         hours = self._settings.load().reminder_hours_before
         due = self._appointments.due_for_reminder(now, now + timedelta(hours=hours))
         for appt in due:
-            appt.reminder_sent_at = now  # спершу позначаємо, щоб не надіслати двічі
+            appt.reminder_sent_at = now
             self._appointments.save_state(appt)
             self._bus.publish(ev.AppointmentReminderDue(now, appt, "system"))
         if due:
@@ -35,7 +35,7 @@ class ReminderService:
 
 
 class ReminderScheduler:
-    """Простий фоновий планувальник: раз на interval секунд викликає ReminderService."""
+    """Simple background scheduler: calls ReminderService every interval seconds."""
 
     def __init__(self, service: ReminderService, interval_seconds: int, on_tick_end=None) -> None:
         self._service = service

@@ -1,13 +1,13 @@
-"""GoF State: життєвий цикл запису на прийом.
+"""GoF State: appointment lifecycle.
 
     scheduled ──confirm──▶ confirmed
         │                      │
         ├──cancel / complete / no_show──┤
         ▼                      ▼
-    cancelled   completed   no_show      (кінцеві стани)
+    cancelled   completed   no_show      (final states)
 
-Кожен стан сам вирішує, які переходи з нього дозволені. Додати новий стан
-(наприклад, «перенесено») можна новим класом, не змінюючи наявні (OCP).
+Each state decides which transitions are allowed from it. A new state
+(e.g. "rescheduled") can be added as a new class without changing the existing ones (OCP).
 """
 from __future__ import annotations
 
@@ -17,31 +17,31 @@ from typing import TYPE_CHECKING, ClassVar, Optional
 from .enums import AppointmentStatus, Role
 from .errors import InvalidTransitionError
 
-if TYPE_CHECKING:  # уникаємо циклічного імпорту під час виконання
+if TYPE_CHECKING:
     from .entities import Appointment
 
 CONFIRM, CANCEL, COMPLETE, NO_SHOW = "confirm", "cancel", "complete", "no_show"
-ACTION_LABELS = {CONFIRM: "підтвердити", CANCEL: "скасувати", COMPLETE: "завершити прийом",
-                 NO_SHOW: "позначити неявку"}
+ACTION_LABELS = {CONFIRM: "confirm", CANCEL: "cancel", COMPLETE: "complete the appointment",
+                 NO_SHOW: "mark a no-show"}
 
 STATUS_LABELS = {
-    AppointmentStatus.SCHEDULED: "заплановано",
-    AppointmentStatus.CONFIRMED: "підтверджено",
-    AppointmentStatus.COMPLETED: "відбувся",
-    AppointmentStatus.CANCELLED: "скасовано",
-    AppointmentStatus.NO_SHOW: "пацієнт не з'явився",
+    AppointmentStatus.SCHEDULED: "scheduled",
+    AppointmentStatus.CONFIRMED: "confirmed",
+    AppointmentStatus.COMPLETED: "completed",
+    AppointmentStatus.CANCELLED: "cancelled",
+    AppointmentStatus.NO_SHOW: "patient did not show up",
 }
 
 
 class AppointmentState(ABC):
-    """Базовий стан: за замовчуванням будь-який перехід заборонений."""
+    """Base state: every transition is forbidden by default."""
 
     status: ClassVar[AppointmentStatus]
     actions: ClassVar[frozenset[str]] = frozenset()
 
     def _deny(self, action: str) -> None:
         raise InvalidTransitionError(
-            f"Неможливо {ACTION_LABELS[action]}: запис має статус «{STATUS_LABELS[self.status]}»",
+            f"Cannot {ACTION_LABELS[action]}: the appointment is '{STATUS_LABELS[self.status]}'",
             {"status": self.status.value, "action": action},
         )
 
@@ -66,7 +66,7 @@ class AppointmentState(ABC):
 
 
 class _ActiveState(AppointmentState):
-    """Спільна поведінка активних станів (запланований і підтверджений)."""
+    """Shared behaviour of the active states (scheduled and confirmed)."""
 
     def cancel(self, appointment: "Appointment", by: Role) -> None:
         appointment.cancelled_by = by.value
@@ -105,7 +105,6 @@ class NoShowState(AppointmentState):
     status = AppointmentStatus.NO_SHOW
 
 
-# Стани не мають власних даних, тому достатньо по одному екземпляру на статус
 _STATES: dict[AppointmentStatus, AppointmentState] = {
     s.status: s() for s in (ScheduledState, ConfirmedState, CompletedState, CancelledState, NoShowState)
 }

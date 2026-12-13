@@ -1,8 +1,8 @@
-"""Доменні сутності (об'єкти предметної області).
+"""Domain entities.
 
-Сутності не залежать ні від Flask, ні від SQLite: це чисті Python-класи
-(dataclasses). Бізнес-правила, що стосуються даних сутності, живуть у самій
-сутності (GRASP Information Expert).
+Entities depend on neither Flask nor SQLite: they are plain Python classes
+(dataclasses). Business rules about an entity's data live in the entity
+itself (GRASP Information Expert).
 """
 from __future__ import annotations
 
@@ -17,9 +17,6 @@ DATETIME_FMT = "%Y-%m-%dT%H:%M"
 TIME_FMT = "%H:%M"
 
 
-# --------------------------------------------------------------------------
-# Користувачі: спільний базовий клас і три ролі (поліморфізм замість if/else)
-# --------------------------------------------------------------------------
 @dataclass
 class User:
     role: ClassVar[Role]
@@ -47,13 +44,13 @@ class Patient(User):
     preferred_channel: ChannelPreference = ChannelPreference.EMAIL
 
     def notification_channels(self) -> list[NotificationChannel]:
-        """Канали для нагадувань: обраний пацієнтом + завжди сповіщення в кабінеті."""
+        """Reminder channels: the one chosen by the patient plus, always, the in-app notification."""
         return self.preferred_channel.channels() + [NotificationChannel.IN_APP]
 
 
 @dataclass
 class WorkingHours:
-    weekday: int  # 0 = понеділок
+    weekday: int
     start: time
     end: time
     doctor_id: Optional[int] = None
@@ -81,8 +78,8 @@ class Doctor(User):
         return next((wh for wh in self.working_hours if wh.weekday == day.weekday()), None)
 
     def slot_starts(self, day: date) -> list[datetime]:
-        """Усі можливі початки прийомів у вказаний день (Information Expert:
-        розклад лікаря знає сам лікар)."""
+        """All possible appointment start times on the given day (Information Expert:
+        the doctor knows their own schedule)."""
         hours = self.hours_for(day)
         if hours is None:
             return []
@@ -104,7 +101,6 @@ class Admin(User):
     role: ClassVar[Role] = Role.ADMIN
 
 
-# --------------------------------------------------------------------------
 @dataclass
 class Specialization:
     id: Optional[int] = None
@@ -113,10 +109,9 @@ class Specialization:
     doctors_count: int = 0
 
 
-# --------------------------------------------------------------------------
 @dataclass
 class Appointment:
-    """Запис на прийом. Поведінка залежить від стану (GoF State)."""
+    """An appointment. Its behaviour depends on its state (GoF State)."""
 
     patient_id: int
     doctor_id: int
@@ -131,7 +126,6 @@ class Appointment:
     updated_at: Optional[datetime] = None
     id: Optional[int] = None
 
-    # --- State: делегування поточному об'єкту-стану ----------------------
     @property
     def state(self) -> AppointmentState:
         return state_for(self.status)
@@ -149,10 +143,9 @@ class Appointment:
         self.state.mark_no_show(self)
 
     def transition_to(self, status: AppointmentStatus) -> None:
-        """Викликається лише об'єктами-станами."""
+        """Called only by state objects."""
         self.status = status
 
-    # --- запити ----------------------------------------------------------
     @property
     def is_active(self) -> bool:
         return self.status in AppointmentStatus.active()
@@ -166,7 +159,7 @@ class Appointment:
 
 @dataclass
 class AppointmentView(Appointment):
-    """Модель читання: запис разом з іменами пацієнта й лікаря (для списків)."""
+    """Read model: an appointment together with patient and doctor names (for lists)."""
 
     patient_name: str = ""
     patient_phone: str = ""
@@ -176,7 +169,6 @@ class AppointmentView(Appointment):
     room: str = ""
 
 
-# --------------------------------------------------------------------------
 @dataclass
 class Notification:
     user_id: int
@@ -193,7 +185,7 @@ class Notification:
 
 @dataclass(frozen=True)
 class Message:
-    """Value Object: повідомлення, яке треба доставити користувачу."""
+    """Value Object: a message to be delivered to a user."""
 
     user_id: int
     subject: str

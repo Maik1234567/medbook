@@ -1,4 +1,4 @@
-"""Доменні події — факти, що вже відбулися в системі."""
+"""Domain events: facts that have already happened in the system."""
 from __future__ import annotations
 
 import re
@@ -25,7 +25,7 @@ class DomainEvent:
 @dataclass(frozen=True)
 class AppointmentEvent(DomainEvent):
     appointment: AppointmentView
-    actor: Optional[str] = None  # роль того, хто ініціював подію
+    actor: Optional[str] = None
 
     def payload(self) -> dict:
         a = self.appointment

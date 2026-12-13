@@ -1,4 +1,4 @@
-"""Репозиторії журналу сповіщень і журналу подій (аудиту)."""
+"""Notification log and event (audit) log repositories."""
 from __future__ import annotations
 
 import json

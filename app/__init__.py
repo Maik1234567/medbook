@@ -1,7 +1,7 @@
-"""MedBook — система онлайн-запису до лікаря.
+"""MedBook: online doctor appointment booking system.
 
-Application Factory: ``create_app()`` збирає Flask-застосунок з потрібною
-конфігурацією (робочою або тестовою).
+Application Factory: ``create_app()`` assembles the Flask application with the
+required configuration (production or test).
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from app.infrastructure.database import Database
 def create_app(config_class: type = Config, clock: Optional[Clock] = None) -> Flask:
     app = Flask(__name__, static_folder=None)
     app.config.from_object(config_class)
-    app.json.ensure_ascii = False  # кирилиця у JSON без \u-екранування
+    app.json.ensure_ascii = False
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     container = build_container(app.config, clock)
@@ -42,7 +42,7 @@ def create_app(config_class: type = Config, clock: Optional[Clock] = None) -> Fl
 
 
 def _register_frontend(app: Flask) -> None:
-    """Віддає односторінковий веб-інтерфейс (SPA) з папки frontend/."""
+    """Serves the single-page web interface (SPA) from the frontend/ folder."""
     root = Path(app.config["FRONTEND_DIR"])
 
     @app.get("/")
@@ -60,7 +60,6 @@ def _register_frontend(app: Flask) -> None:
 
 def _maybe_start_scheduler(app: Flask) -> None:
     interval = app.config.get("REMINDER_INTERVAL_SECONDS", 0)
-    # У debug-режимі Flask запускає два процеси; планувальник потрібен лише в робочому
     is_reloader_parent = app.debug and os.environ.get("WERKZEUG_RUN_MAIN") != "true"
     if interval and not app.config.get("TESTING") and not is_reloader_parent:
         from app.services.reminders import ReminderScheduler

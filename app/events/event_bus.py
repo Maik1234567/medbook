@@ -1,9 +1,9 @@
-"""GoF Observer: шина подій.
+"""GoF Observer: event bus.
 
-Сервіси (Subject) лише публікують подію і нічого не знають про те, хто на неї
-реагує. Слухачі (Observers) підписуються на потрібні типи подій. Так
-бронювання не залежить від сповіщень і журналу аудиту (Low Coupling, OCP):
-новий слухач додається без зміни коду бронювання.
+Services (Subjects) only publish an event and know nothing about who reacts
+to it. Listeners (Observers) subscribe to the event types they need. This way
+booking does not depend on notifications or the audit log (Low Coupling, OCP):
+a new listener is added without changing the booking code.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 
 
 class EventSubscriber(ABC):
-    """Інтерфейс спостерігача."""
+    """Observer interface."""
 
     @abstractmethod
     def handle(self, event: DomainEvent) -> None: ...
@@ -30,7 +30,7 @@ Handler = Union[EventSubscriber, Callable[[DomainEvent], None]]
 
 
 class EventBus(metaclass=SingletonMeta):
-    """Єдина в застосунку шина подій (Singleton + Observer)."""
+    """The application's single event bus (Singleton + Observer)."""
 
     def __init__(self) -> None:
         self._subscribers: dict[type, list[Handler]] = defaultdict(list)
@@ -46,7 +46,6 @@ class EventBus(metaclass=SingletonMeta):
         self._subscribers.clear()
 
     def publish(self, event: DomainEvent) -> None:
-        # Підписка на базовий клас означає підписку на всі його підкласи
         for event_type in type(event).__mro__:
             for handler in list(self._subscribers.get(event_type, [])):
                 try:
@@ -54,5 +53,5 @@ class EventBus(metaclass=SingletonMeta):
                         handler.handle(event)
                     else:
                         handler(event)
-                except Exception:  # збій слухача не повинен зламати бізнес-операцію
+                except Exception:
                     log.exception("Event handler failed for %s", event.event_name())

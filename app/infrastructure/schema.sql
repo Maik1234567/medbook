@@ -1,4 +1,3 @@
--- MedBook: схема бази даних (SQLite)
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS users (
@@ -58,7 +57,6 @@ CREATE TABLE IF NOT EXISTS appointments (
     updated_at       TEXT    NOT NULL
 );
 
--- Гарантія на рівні БД: один лікар не може мати два активні записи на той самий час
 CREATE UNIQUE INDEX IF NOT EXISTS ux_appointments_doctor_slot_active
     ON appointments (doctor_id, starts_at)
     WHERE status IN ('scheduled', 'confirmed');

@@ -1,8 +1,8 @@
-"""GoF Strategy: спосіб групування даних у звітах (за днями, місяцями, лікарями).
+"""GoF Strategy: how report data is grouped (by day, month, doctor).
 
-Звіт (контекст) делегує стратегії лише одне питання — «до якої групи
-належить запис і в якому порядку виводити групи». Нова стратегія (наприклад,
-«за тижнями») додається без зміни коду звітів.
+The report (context) delegates just one question to the strategy: "which group
+does a record belong to and in what order are groups listed". A new strategy (e.g.
+"by week") is added without changing the report code.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from datetime import date, timedelta
 
 from app.domain.errors import ValidationError
 
-MONTHS = ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
 class GroupingStrategy(ABC):
@@ -22,7 +22,7 @@ class GroupingStrategy(ABC):
     def key_for(self, moment: date, item: object = None) -> str: ...
 
     def buckets(self, start: date, end: date) -> list[str]:
-        """Перелік груп, що мають бути у звіті навіть без даних (для осі часу)."""
+        """Groups that must appear in the report even without data (for the time axis)."""
         return []
 
     def label(self, key: str) -> str:
@@ -30,7 +30,7 @@ class GroupingStrategy(ABC):
 
 
 class GroupByDay(GroupingStrategy):
-    slug, column_title = "day", "День"
+    slug, column_title = "day", "Day"
 
     def key_for(self, moment: date, item: object = None) -> str:
         return moment.strftime("%Y-%m-%d")
@@ -43,7 +43,7 @@ class GroupByDay(GroupingStrategy):
 
 
 class GroupByMonth(GroupingStrategy):
-    slug, column_title = "month", "Місяць"
+    slug, column_title = "month", "Month"
 
     def key_for(self, moment: date, item: object = None) -> str:
         return moment.strftime("%Y-%m")
@@ -60,7 +60,7 @@ class GroupByMonth(GroupingStrategy):
 
 
 class GroupByDoctor(GroupingStrategy):
-    slug, column_title = "doctor", "Лікар"
+    slug, column_title = "doctor", "Doctor"
 
     def key_for(self, moment: date, item: object = None) -> str:
         return getattr(item, "doctor_name", "—")
@@ -73,5 +73,5 @@ GROUPINGS: dict[str, type[GroupingStrategy]] = {
 
 def grouping_for(slug: str, allowed: tuple[str, ...]) -> GroupingStrategy:
     if slug not in allowed or slug not in GROUPINGS:
-        raise ValidationError(f"Непідтримуване групування: {slug}", {"allowed": list(allowed)})
+        raise ValidationError(f"Unsupported grouping: {slug}", {"allowed": list(allowed)})
     return GROUPINGS[slug]()

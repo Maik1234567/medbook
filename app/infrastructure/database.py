@@ -1,8 +1,8 @@
-"""Доступ до бази даних SQLite.
+"""SQLite database access.
 
-GoF Singleton: у процесі існує рівно один об'єкт ``Database``, який знає шлях
-до файлу БД і видає кожному потоку власне з'єднання (sqlite3 не дозволяє
-ділити одне з'єднання між потоками).
+GoF Singleton: the process has exactly one ``Database`` object, which knows the
+path to the database file and gives each thread its own connection (sqlite3 does
+not allow sharing one connection between threads).
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
 class SingletonMeta(type):
-    """Потокобезпечний метаклас-одинак (GoF Singleton)."""
+    """Thread-safe singleton metaclass (GoF Singleton)."""
 
     _instances: dict = {}
     _lock = threading.Lock()
@@ -24,24 +24,23 @@ class SingletonMeta(type):
     def __call__(cls, *args: Any, **kwargs: Any):
         if cls not in cls._instances:
             with cls._lock:
-                if cls not in cls._instances:  # double-checked locking
+                if cls not in cls._instances:
                     cls._instances[cls] = super().__call__(*args, **kwargs)
         return cls._instances[cls]
 
     def reset_instance(cls) -> None:
-        """Скидає екземпляр (потрібно лише в тестах)."""
+        """Resets the instance (needed only in tests)."""
         with cls._lock:
             cls._instances.pop(cls, None)
 
 
 class Database(metaclass=SingletonMeta):
-    """Єдина точка доступу до SQLite (Singleton)."""
+    """The single access point to SQLite (Singleton)."""
 
     def __init__(self) -> None:
         self._path: Optional[str] = None
         self._local = threading.local()
 
-    # ---- налаштування -------------------------------------------------
     def configure(self, path: str) -> None:
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -55,7 +54,6 @@ class Database(metaclass=SingletonMeta):
             raise RuntimeError("Database is not configured; call configure(path) first")
         return self._path
 
-    # ---- з'єднання ----------------------------------------------------
     def connection(self) -> sqlite3.Connection:
         conn = getattr(self._local, "conn", None)
         if conn is None:
@@ -72,7 +70,6 @@ class Database(metaclass=SingletonMeta):
             conn.close()
             self._local.conn = None
 
-    # ---- зручні методи ------------------------------------------------
     def execute(self, sql: str, params: tuple | dict = ()) -> sqlite3.Cursor:
         return self.connection().execute(sql, params)
 
@@ -84,10 +81,10 @@ class Database(metaclass=SingletonMeta):
 
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
-        """Явна транзакція (Unit of Work). BEGIN IMMEDIATE блокує запис для
-        інших з'єднань, що виключає подвійне бронювання одного слота."""
+        """Explicit transaction (Unit of Work). BEGIN IMMEDIATE locks writes for
+        other connections, which rules out double-booking a slot."""
         conn = self.connection()
-        if conn.in_transaction:  # вкладена транзакція — просто продовжуємо зовнішню
+        if conn.in_transaction:
             yield conn
             return
         conn.execute("BEGIN IMMEDIATE")

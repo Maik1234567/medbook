@@ -1,16 +1,16 @@
 # MedBook REST API (v1)
 
-Базовий шлях: `/api/v1`. Формат: JSON (UTF-8). Автентифікація: `Authorization: Bearer <JWT>`.
+Base path: `/api/v1`. Format: JSON (UTF-8). Authentication: `Authorization: Bearer <JWT>`.
 
-Дати: `YYYY-MM-DD`. Дата й час (локальний час клініки): `YYYY-MM-DDTHH:MM`.
-Дні тижня: `0` = понеділок … `6` = неділя.
+Dates: `YYYY-MM-DD`. Date and time (clinic local time): `YYYY-MM-DDTHH:MM`.
+Weekdays: `0` = Monday … `6` = Sunday.
 
-## Помилки
+## Errors
 
-Усі помилки мають однаковий формат:
+All errors share the same format:
 
 ```json
-{ "error": { "code": "validation_error", "message": "Людський опис", "details": {} } }
+{ "error": { "code": "validation_error", "message": "Human-readable description", "details": {} } }
 ```
 
 | HTTP | code |
@@ -21,38 +21,38 @@
 | 404 | `not_found` |
 | 409 | `conflict`, `invalid_transition`, `booking_rejected` |
 
-## Об'єкти
+## Objects
 
-**User** (поля залежать від ролі):
+**User** (fields depend on the role):
 
 ```json
 {
-  "id": 1, "email": "patient@medbook.ua", "full_name": "Олена Петренко",
+  "id": 1, "email": "patient@medbook.ua", "full_name": "Olena Petrenko",
   "phone": "+380671112233", "role": "patient", "is_active": true,
   "created_at": "2026-12-01T10:00",
-  "birth_date": "1990-05-01", "preferred_channel": "email",          // лише patient
-  "specialization_id": 2, "specialization_name": "Кардіолог",         // лише doctor
+  "birth_date": "1990-05-01", "preferred_channel": "email",          // patient only
+  "specialization_id": 2, "specialization_name": "Cardiologist",      // doctor only
   "room": "204", "bio": "...", "experience_years": 12, "slot_minutes": 30
 }
 ```
 
-`preferred_channel`: `email` | `sms` | `both` (сповіщення в кабінеті надсилаються завжди).
+`preferred_channel`: `email` | `sms` | `both` (in-app notifications are always sent).
 
-**Specialization**: `{ "id": 1, "name": "Кардіолог", "description": "...", "doctors_count": 2 }`
+**Specialization**: `{ "id": 1, "name": "Cardiologist", "description": "...", "doctors_count": 2 }`
 
 **Doctor**:
 
 ```json
 {
   "id": 5, "full_name": "...", "email": "...", "phone": "...",
-  "specialization_id": 2, "specialization_name": "Кардіолог",
+  "specialization_id": 2, "specialization_name": "Cardiologist",
   "bio": "...", "room": "204", "experience_years": 12, "slot_minutes": 30,
   "is_active": true,
   "working_hours": [ { "weekday": 0, "start": "09:00", "end": "15:00" } ]
 }
 ```
 
-**Slots** (відповідь `GET /doctors/{id}/slots`):
+**Slots** (response of `GET /doctors/{id}/slots`):
 
 ```json
 {
@@ -66,7 +66,7 @@
 ```json
 {
   "id": 10, "patient_id": 3, "patient_name": "...", "patient_phone": "...",
-  "doctor_id": 5, "doctor_name": "...", "specialization_name": "Кардіолог", "room": "204",
+  "doctor_id": 5, "doctor_name": "...", "specialization_name": "Cardiologist", "room": "204",
   "starts_at": "2026-12-08T09:00", "ends_at": "2026-12-08T09:30",
   "status": "scheduled", "reason": "...", "doctor_notes": null,
   "cancelled_by": null, "created_at": "2026-12-07T13:00",
@@ -74,8 +74,8 @@
 }
 ```
 
-`status`: `scheduled` (заплановано) → `confirmed` (підтверджено) → `completed` (відбувся) | `cancelled` (скасовано) | `no_show` (пацієнт не прийшов).
-`allowed_actions` — дії, дозволені поточному користувачу в поточному стані запису.
+`status`: `scheduled` → `confirmed` → `completed` | `cancelled` | `no_show` (the patient did not show up).
+`allowed_actions`: the actions the current user may perform in the appointment's current state.
 
 **Notification**:
 
@@ -90,80 +90,80 @@
 
 ```json
 {
-  "report": "appointments-count", "title": "Кількість прийомів",
+  "report": "appointments-count", "title": "Number of appointments",
   "params": { "from": "2026-11-01", "to": "2026-12-31", "group_by": "day" },
-  "columns": [ { "key": "label", "title": "День" }, { "key": "total", "title": "Усього" } ],
+  "columns": [ { "key": "label", "title": "Day" }, { "key": "total", "title": "Total" } ],
   "rows": [ { "label": "2026-12-01", "total": 5 } ],
-  "chart": { "type": "bar", "labels": ["2026-12-01"], "series": [ { "name": "Усього", "data": [5] } ] },
+  "chart": { "type": "bar", "labels": ["2026-12-01"], "series": [ { "name": "Total", "data": [5] } ] },
   "summary": { "total": 123 }
 }
 ```
 
-## Ендпоінти
+## Endpoints
 
-### Автентифікація
+### Authentication
 
-| Метод | Шлях | Хто | Тіло / параметри | Відповідь |
+| Method | Path | Who | Body / parameters | Response |
 |---|---|---|---|---|
-| POST | `/auth/register` | гість | `full_name, email, phone, birth_date, password` | 201 `{token, user}` |
-| POST | `/auth/login` | гість | `email, password` | `{token, user}` |
-| GET | `/auth/me` | усі | — | User |
+| POST | `/auth/register` | guest | `full_name, email, phone, birth_date, password` | 201 `{token, user}` |
+| POST | `/auth/login` | guest | `email, password` | `{token, user}` |
+| GET | `/auth/me` | everyone | — | User |
 
-### Публічний каталог
+### Public catalog
 
-| Метод | Шлях | Параметри | Відповідь |
+| Method | Path | Parameters | Response |
 |---|---|---|---|
 | GET | `/clinic` | — | `{clinic_name, clinic_phone, clinic_address, booking_horizon_days}` |
 | GET | `/specializations` | — | `[Specialization]` |
-| GET | `/doctors` | `specialization_id`, `q` | `[Doctor]` (лише активні) |
+| GET | `/doctors` | `specialization_id`, `q` | `[Doctor]` (active only) |
 | GET | `/doctors/{id}` | — | Doctor |
 | GET | `/doctors/{id}/slots` | `date` | Slots |
 
-### Особистий кабінет (пацієнт / лікар)
+### Personal account (patient / doctor)
 
-| Метод | Шлях | Хто | Тіло / параметри | Відповідь |
+| Method | Path | Who | Body / parameters | Response |
 |---|---|---|---|---|
-| GET | `/me/profile` | усі | — | User |
-| PATCH | `/me/profile` | усі | `full_name, phone`; пацієнт: `birth_date, preferred_channel`; лікар: `bio` | User |
-| GET | `/me/appointments` | пацієнт, лікар | `scope=upcoming\|past\|all`, `date`, `from`, `to`, `status` | `[Appointment]` |
-| GET | `/me/notifications` | усі | — | `[Notification]` |
-| GET | `/me/working-hours` | лікар | — | `[{weekday,start,end}]` |
+| GET | `/me/profile` | everyone | — | User |
+| PATCH | `/me/profile` | everyone | `full_name, phone`; patient: `birth_date, preferred_channel`; doctor: `bio` | User |
+| GET | `/me/appointments` | patient, doctor | `scope=upcoming\|past\|all`, `date`, `from`, `to`, `status` | `[Appointment]` |
+| GET | `/me/notifications` | everyone | — | `[Notification]` |
+| GET | `/me/working-hours` | doctor | — | `[{weekday,start,end}]` |
 
-### Записи на прийом
+### Appointments
 
-| Метод | Шлях | Хто | Тіло | Відповідь |
+| Method | Path | Who | Body | Response |
 |---|---|---|---|---|
-| POST | `/appointments` | пацієнт, адмін | `doctor_id, starts_at, reason`; адмін додає `patient_id` | 201 Appointment |
-| GET | `/appointments/{id}` | власник, лікар, адмін | — | Appointment |
-| POST | `/appointments/{id}/cancel` | пацієнт, лікар, адмін | — | Appointment |
-| POST | `/appointments/{id}/confirm` | лікар, адмін | — | Appointment |
-| POST | `/appointments/{id}/complete` | лікар, адмін | `notes?` | Appointment |
-| POST | `/appointments/{id}/no-show` | лікар, адмін | — | Appointment |
+| POST | `/appointments` | patient, admin | `doctor_id, starts_at, reason`; an admin also passes `patient_id` | 201 Appointment |
+| GET | `/appointments/{id}` | owner, doctor, admin | — | Appointment |
+| POST | `/appointments/{id}/cancel` | patient, doctor, admin | — | Appointment |
+| POST | `/appointments/{id}/confirm` | doctor, admin | — | Appointment |
+| POST | `/appointments/{id}/complete` | doctor, admin | `notes?` | Appointment |
+| POST | `/appointments/{id}/no-show` | doctor, admin | — | Appointment |
 
-### Адміністрування (роль `admin`)
+### Administration (`admin` role)
 
-| Метод | Шлях | Тіло / параметри | Відповідь |
+| Method | Path | Body / parameters | Response |
 |---|---|---|---|
 | GET | `/admin/stats` | — | `{patients, doctors, appointments_today, appointments_upcoming, notifications_sent, new_patients_month}` |
 | GET, POST | `/admin/specializations` | `name, description` | `[Specialization]` / 201 Specialization |
 | PUT, DELETE | `/admin/specializations/{id}` | `name, description` | Specialization / 204 |
-| GET, POST | `/admin/doctors` | `full_name, email, phone, password, specialization_id, room, bio, experience_years, slot_minutes, working_hours?` | `[Doctor]` (усі) / 201 Doctor |
-| GET, PUT, DELETE | `/admin/doctors/{id}` | ті самі поля (без `password`) + `is_active` | Doctor / 204 (деактивація) |
+| GET, POST | `/admin/doctors` | `full_name, email, phone, password, specialization_id, room, bio, experience_years, slot_minutes, working_hours?` | `[Doctor]` (all) / 201 Doctor |
+| GET, PUT, DELETE | `/admin/doctors/{id}` | the same fields (without `password`) + `is_active` | Doctor / 204 (deactivation) |
 | PUT | `/admin/doctors/{id}/working-hours` | `[{weekday, start, end}]` | Doctor |
-| GET, POST | `/admin/patients` | `q` / `full_name, email, phone, birth_date?, preferred_channel?, password?` | `[User]` / 201 User + `temporary_password` (якщо пароль не задано) |
+| GET, POST | `/admin/patients` | `q` / `full_name, email, phone, birth_date?, preferred_channel?, password?` | `[User]` / 201 User + `temporary_password` (if no password was given) |
 | PUT | `/admin/patients/{id}` | `full_name, email, phone, birth_date, preferred_channel, is_active` | User |
 | PATCH | `/admin/patients/{id}` | `is_active` | User |
 | GET | `/admin/appointments` | `status, doctor_id, patient_id, from, to` | `[Appointment]` |
-| GET | `/admin/notifications` | `channel` | `[Notification]` (останні 300) |
-| GET | `/admin/audit-log` | — | `[{id, event, payload, created_at}]` (останні 300) |
+| GET | `/admin/notifications` | `channel` | `[Notification]` (latest 300) |
+| GET | `/admin/audit-log` | — | `[{id, event, payload, created_at}]` (latest 300) |
 | POST | `/admin/reminders/run` | — | `{sent}` |
 | GET, PUT | `/admin/settings` | `reminder_hours_before, booking_horizon_days, max_active_appointments, cancel_min_hours, clinic_name, clinic_phone, clinic_address` | Settings |
 
-### Звіти (роль `admin`)
+### Reports (`admin` role)
 
-Усі звіти приймають `from`, `to` (дати) і `format=json|csv`.
+All reports accept `from`, `to` (dates) and `format=json|csv`.
 
-| Метод | Шлях | Додаткові параметри |
+| Method | Path | Extra parameters |
 |---|---|---|
 | GET | `/reports/appointments-count` | `group_by=day\|month\|doctor` |
 | GET | `/reports/doctor-workload` | — |

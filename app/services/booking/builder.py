@@ -1,15 +1,15 @@
-"""GoF Builder: покрокове створення запису на прийом.
+"""GoF Builder: step-by-step creation of an appointment.
 
-Запис має багато полів, частина з яких обчислюється (час завершення —
-з тривалості прийому лікаря, статус і часові мітки — за замовчуванням).
-Builder дає читабельний «текучий» інтерфейс і гарантує, що на виході завжди
-коректний об'єкт (GRASP Creator).
+An appointment has many fields, some of them computed (end time comes from
+the doctor's appointment length, status and timestamps have defaults).
+The Builder offers a readable fluent interface and guarantees that the result
+is always a valid object (GRASP Creator).
 
     appt = (AppointmentBuilder()
             .for_patient(patient.id)
             .with_doctor(doctor)
             .starting_at(datetime(2026, 12, 8, 9, 0))
-            .with_reason("Біль у грудях")
+            .with_reason("Chest pain")
             .build())
 """
 from __future__ import annotations
@@ -58,7 +58,7 @@ class AppointmentBuilder:
         return self
 
     def with_status(self, status: AppointmentStatus, notes: Optional[str] = None) -> "AppointmentBuilder":
-        """Використовується для імпорту історичних даних (seed)."""
+        """Used to import historical data (seed)."""
         self._status = status
         self._notes = notes
         return self
@@ -71,9 +71,9 @@ class AppointmentBuilder:
         missing = [name for name, value in (("patient", self._patient_id), ("doctor", self._doctor_id),
                                             ("starts_at", self._starts_at)) if value is None]
         if missing:
-            raise ValidationError("Неповні дані запису", {"missing": missing})
+            raise ValidationError("Incomplete appointment data", {"missing": missing})
         if len(self._reason) > MAX_REASON_LEN:
-            raise ValidationError(f"Причина звернення задовга (макс. {MAX_REASON_LEN} символів)")
+            raise ValidationError(f"Reason for visit is too long (max {MAX_REASON_LEN} characters)")
         assert self._starts_at is not None
         created = self._created_at or datetime.now().replace(microsecond=0)
         return Appointment(

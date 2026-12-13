@@ -1,8 +1,8 @@
-"""Composition Root: єдине місце, де створюються й зв'язуються всі об'єкти.
+"""Composition Root: the single place where all objects are created and wired.
 
-Сервіси отримують залежності через конструктор (Dependency Injection), тому
-вони залежать від абстракцій, а не від конкретних класів (DIP), і їх легко
-підмінити в тестах (наприклад, FixedClock замість SystemClock).
+Services receive their dependencies through the constructor (Dependency Injection),
+so they depend on abstractions rather than concrete classes (DIP) and are easy
+to substitute in tests (e.g. FixedClock instead of SystemClock).
 """
 from __future__ import annotations
 
@@ -53,11 +53,11 @@ class Container:
 def build_container(config: Mapping[str, Any], clock: Optional[Clock] = None) -> Container:
     clock = clock or SystemClock()
 
-    db = Database()                      # Singleton
+    db = Database()
     db.configure(config["DATABASE"])
     db.init_schema()
 
-    bus = EventBus()                     # Singleton
+    bus = EventBus()
     bus.clear()
 
     users = UserRepository(db)
@@ -69,7 +69,6 @@ def build_container(config: Mapping[str, Any], clock: Optional[Clock] = None) ->
     audit = AuditLogRepository(db)
     settings = SettingsRepository(db)
 
-    # --- нотифікатори: Factory Method + Adapter + Decorator -----------------
     email_client = (SmtpEmailClient(config["SMTP_HOST"], config["SMTP_PORT"], config["SMTP_USER"],
                                     config["SMTP_PASSWORD"])
                     if config.get("SMTP_HOST") else OutboxEmailClient(config["OUTBOX_DIR"]))
@@ -79,7 +78,6 @@ def build_container(config: Mapping[str, Any], clock: Optional[Clock] = None) ->
                      SmsNotifierCreator(notifications, clock, SmsGatewayClient(config["OUTBOX_DIR"])))
     factory.register(NotificationChannel.IN_APP, InAppNotifierCreator(notifications, clock))
 
-    # --- спостерігачі (Observer) -------------------------------------------
     NotificationListener(users, factory, settings).subscribe(bus)
     AuditLogListener(audit).subscribe(bus)
 

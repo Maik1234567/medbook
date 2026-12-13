@@ -1,10 +1,10 @@
-"""GoF Factory Method: створення нотифікаторів для кожного каналу.
+"""GoF Factory Method: creating notifiers for each channel.
 
-``NotifierCreator.build()`` — загальний алгоритм (створити базовий
-нотифікатор і обгорнути декораторами), а фабричний метод
-``create_notifier()`` перевизначають підкласи-творці для конкретного каналу.
-``NotifierFactory`` — реєстр творців: клієнт просить нотифікатор за каналом
-і не знає конкретних класів адаптерів.
+``NotifierCreator.build()`` is the common algorithm (create the base
+notifier and wrap it in decorators), while the factory method
+``create_notifier()`` is overridden by creator subclasses for a specific channel.
+``NotifierFactory`` is a registry of creators: the client asks for a notifier by
+channel and does not know the concrete adapter classes.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ class NotifierCreator(ABC):
 
     @abstractmethod
     def create_notifier(self) -> Notifier:
-        """Фабричний метод."""
+        """Factory method."""
 
     def build(self) -> Notifier:
         notifier = self.create_notifier()

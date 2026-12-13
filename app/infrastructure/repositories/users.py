@@ -1,4 +1,4 @@
-"""Репозиторії користувачів: загальний (поліморфний), лікарів і пацієнтів."""
+"""User repositories: generic (polymorphic), doctors and patients."""
 from __future__ import annotations
 
 import sqlite3
@@ -25,7 +25,7 @@ LEFT JOIN specializations s ON s.id = d.specialization_id
 
 
 class UserRepository(BaseRepository[User]):
-    """Зберігає будь-якого користувача; конкретний клас створює UserFactory."""
+    """Stores any user; UserFactory creates the concrete class."""
 
     def _to_entity(self, row: sqlite3.Row) -> User:
         fields = dict(
@@ -45,7 +45,6 @@ class UserRepository(BaseRepository[User]):
                           slot_minutes=row["slot_minutes"] or 30)
         return UserFactory.create(role, **fields)
 
-    # ---- читання --------------------------------------------------------
     def get(self, user_id: int) -> Optional[User]:
         user = self._fetch_one(USER_SELECT + " WHERE u.id = ?", (user_id,))
         if isinstance(user, Doctor):
@@ -64,7 +63,6 @@ class UserRepository(BaseRepository[User]):
         sql = "SELECT COUNT(*) AS n FROM users WHERE role = ?" + (" AND is_active = 1" if active_only else "")
         return self.db.query_one(sql, (role.value,))["n"]
 
-    # ---- запис ----------------------------------------------------------
     def add(self, user: User) -> User:
         with self.db.transaction():
             cur = self.db.execute(
@@ -88,7 +86,6 @@ class UserRepository(BaseRepository[User]):
     def set_password_hash(self, user_id: int, password_hash: str) -> None:
         self.db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, user_id))
 
-    # ---- деталі за роллю --------------------------------------------------
     def _insert_details(self, user: User) -> None:
         if isinstance(user, Patient):
             self.db.execute("INSERT INTO patients (user_id, birth_date, preferred_channel) VALUES (?, ?, ?)",
@@ -110,7 +107,6 @@ class UserRepository(BaseRepository[User]):
                 "slot_minutes = ? WHERE user_id = ?",
                 (user.specialization_id, user.bio, user.room, user.experience_years, user.slot_minutes, user.id))
 
-    # ---- робочі години лікаря ---------------------------------------------
     def _replace_hours(self, doctor_id: int, hours: Iterable[WorkingHours]) -> None:
         self.db.execute("DELETE FROM working_hours WHERE doctor_id = ?", (doctor_id,))
         for wh in hours:
@@ -135,7 +131,7 @@ class UserRepository(BaseRepository[User]):
 
 
 class DoctorRepository(UserRepository):
-    """Каталог лікарів і їхній розклад."""
+    """Doctor catalog and schedules."""
 
     def get_doctor(self, doctor_id: int) -> Optional[Doctor]:
         user = self.get(doctor_id)
@@ -164,7 +160,7 @@ class DoctorRepository(UserRepository):
 
 
 class PatientRepository(UserRepository):
-    """Пошук пацієнтів і статистика реєстрацій."""
+    """Patient search and registration statistics."""
 
     def get_patient(self, patient_id: int) -> Optional[Patient]:
         user = self.get(patient_id)

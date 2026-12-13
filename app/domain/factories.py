@@ -1,7 +1,7 @@
-"""Фабрика користувачів: створює об'єкт потрібного підкласу User за роллю.
+"""User factory: creates an object of the right User subclass for a role.
 
-Клієнтський код (репозиторій, сервіс реєстрації) не знає про конкретні класи
-Patient / Doctor / Admin і не містить розгалужень if role == ... (OCP).
+Client code (repository, registration service) knows nothing about the concrete
+Patient / Doctor / Admin classes and has no if role == ... branches (OCP).
 """
 from __future__ import annotations
 

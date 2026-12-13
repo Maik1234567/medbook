@@ -1,7 +1,7 @@
-"""GoF Decorator: додаткова поведінка доставки без зміни самих нотифікаторів.
+"""GoF Decorator: extra delivery behaviour without changing the notifiers themselves.
 
-Декоратори мають той самий інтерфейс Notifier, тому їх можна вкладати один в
-одного у будь-якому порядку:  Persisting( Logging( Retry( EmailAdapter ) ) ).
+Decorators share the Notifier interface, so they can be nested inside each
+other in any order:  Persisting( Logging( Retry( EmailAdapter ) ) ).
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ class NotifierDecorator(Notifier):
 
 
 class RetryNotifierDecorator(NotifierDecorator):
-    """Повторює спробу, якщо зовнішній сервіс тимчасово недоступний."""
+    """Retries if the external service is temporarily unavailable."""
 
     def __init__(self, wrapped: Notifier, attempts: int = 3, delay: float = 0.2,
                  sleep: Callable[[float], None] = time.sleep) -> None:
@@ -39,13 +39,13 @@ class RetryNotifierDecorator(NotifierDecorator):
         for attempt in range(1, self.attempts + 1):
             try:
                 return self._wrapped.send(message)
-            except Exception as exc:  # мережеві збої тощо
+            except Exception as exc:
                 last_error = str(exc)
                 log.warning("Delivery attempt %s/%s via %s failed: %s",
                             attempt, self.attempts, self.channel.value, exc)
                 if attempt < self.attempts:
                     self._sleep(self.delay)
-        return DeliveryResult(False, info=f"Помилка після {self.attempts} спроб: {last_error}")
+        return DeliveryResult(False, info=f"Failed after {self.attempts} attempts: {last_error}")
 
 
 class LoggingNotifierDecorator(NotifierDecorator):
@@ -57,7 +57,7 @@ class LoggingNotifierDecorator(NotifierDecorator):
 
 
 class PersistingNotifierDecorator(NotifierDecorator):
-    """Зберігає кожне сповіщення в журнал (таблиця notifications)."""
+    """Saves every notification to the log (notifications table)."""
 
     def __init__(self, wrapped: Notifier, repository, clock: Clock) -> None:
         super().__init__(wrapped)

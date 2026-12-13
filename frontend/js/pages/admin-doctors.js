@@ -1,10 +1,8 @@
-// Адмін: лікарі — створення, редагування, графік роботи, деактивація.
 import { api } from '../api.js';
 import {
   h, icon, avatar, pageHeader, table, openModal, confirmDialog, toast, button, readForm, activeBadge, WEEKDAYS, debounce, setChildren } from '../ui.js';
 import { workingDaysChips, experienceText } from '../components.js';
 
-/** Редактор графіка: 7 рядків (день, чекбокс «працює», початок, кінець). */
 function workingHoursEditor(initial = []) {
   const byDay = new Map(initial.map((w) => [w.weekday, w]));
   const rows = WEEKDAYS.map((day, i) => {
@@ -42,33 +40,33 @@ export default async function adminDoctors({ navigate }) {
 
     const form = h('form', { class: 'stack' },
       h('div', { class: 'form-grid' },
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'ПІБ'), h('input', { class: 'input', name: 'full_name', required: true, value: doctor?.full_name || '' })),
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Спеціалізація'), specSelect)),
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Full name'), h('input', { class: 'input', name: 'full_name', required: true, value: doctor?.full_name || '' })),
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Specialization'), specSelect)),
       h('div', { class: 'form-grid' },
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Email (логін)'), h('input', { class: 'input', type: 'email', name: 'email', required: true, value: doctor?.email || '' })),
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Телефон'), h('input', { class: 'input', type: 'tel', name: 'phone', value: doctor?.phone || '' }))),
-      isNew ? h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Пароль для входу'), h('input', { class: 'input', type: 'text', name: 'password', required: true, value: 'doctor123' }), h('span', { class: 'field-hint' }, 'Лікар зможе змінити його пізніше')) : null,
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Email (login)'), h('input', { class: 'input', type: 'email', name: 'email', required: true, value: doctor?.email || '' })),
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Phone'), h('input', { class: 'input', type: 'tel', name: 'phone', value: doctor?.phone || '' }))),
+      isNew ? h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Login password'), h('input', { class: 'input', type: 'text', name: 'password', required: true, value: 'doctor123' }), h('span', { class: 'field-hint' }, 'The doctor can change it later')) : null,
       h('div', { class: 'form-grid three' },
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Кабінет'), h('input', { class: 'input', name: 'room', value: doctor?.room || '' })),
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Стаж, років'), h('input', { class: 'input', type: 'number', min: 0, max: 70, name: 'experience_years', value: doctor?.experience_years ?? 5 })),
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Тривалість прийому'),
-          h('select', { class: 'input', name: 'slot_minutes', value: String(doctor?.slot_minutes || 30) }, [15, 20, 30, 40, 45, 60].map((m) => h('option', { value: String(m) }, `${m} хв`))))),
-      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Про лікаря'), h('textarea', { class: 'input', name: 'bio', rows: 3, value: doctor?.bio || '' })),
-      doctor ? h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'is_active', checked: doctor.is_active }), 'Активний (доступний для запису)') : null,
-      h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Графік роботи'), hours.el));
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Room'), h('input', { class: 'input', name: 'room', value: doctor?.room || '' })),
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Experience, years'), h('input', { class: 'input', type: 'number', min: 0, max: 70, name: 'experience_years', value: doctor?.experience_years ?? 5 })),
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Appointment length'),
+          h('select', { class: 'input', name: 'slot_minutes', value: String(doctor?.slot_minutes || 30) }, [15, 20, 30, 40, 45, 60].map((m) => h('option', { value: String(m) }, `${m} min`))))),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'About the doctor'), h('textarea', { class: 'input', name: 'bio', rows: 3, value: doctor?.bio || '' })),
+      doctor ? h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'is_active', checked: doctor.is_active }), 'Active (available for booking)') : null,
+      h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Working hours'), hours.el));
 
     openModal({
-      title: isNew ? 'Новий лікар' : `Редагування: ${doctor.full_name}`,
+      title: isNew ? 'New doctor' : `Editing: ${doctor.full_name}`,
       size: 'lg',
       body: form,
       actions: [
-        { label: 'Скасувати', variant: 'btn-ghost' },
+        { label: 'Cancel', variant: 'btn-ghost' },
         {
-          label: 'Зберегти',
+          label: 'Save',
           onClick: async () => {
             const data = readForm(form);
             if (!data.full_name || !data.email || (isNew && !data.password)) {
-              toast("Заповніть ПІБ, email та пароль", 'error');
+              toast('Fill in the full name, email and password', 'error');
               return false;
             }
             const payload = {
@@ -83,7 +81,7 @@ export default async function adminDoctors({ navigate }) {
             };
             const workingHours = hours.value();
             if (workingHours.some((w) => !w.start || !w.end || w.start >= w.end)) {
-              toast('Перевірте графік: початок має бути раніше за кінець', 'error');
+              toast('Check the schedule: start must be before end', 'error');
               return false;
             }
             try {
@@ -93,7 +91,7 @@ export default async function adminDoctors({ navigate }) {
                 await api.put(`/admin/doctors/${doctor.id}`, { ...payload, is_active: data.is_active });
                 await api.put(`/admin/doctors/${doctor.id}/working-hours`, workingHours);
               }
-              toast(isNew ? 'Лікаря додано' : 'Зміни збережено');
+              toast(isNew ? 'Doctor added' : 'Changes saved');
               reload();
               return true;
             } catch (e) {
@@ -109,15 +107,15 @@ export default async function adminDoctors({ navigate }) {
   async function toggleActive(doctor) {
     if (doctor.is_active) {
       const ok = await confirmDialog({
-        title: 'Деактивація лікаря',
-        message: `Деактивувати ${doctor.full_name}? Лікар зникне з каталогу, нові записи до нього стануть неможливими.`,
-        confirmText: 'Деактивувати',
+        title: 'Deactivate doctor',
+        message: `Deactivate ${doctor.full_name}? The doctor will disappear from the catalog and new appointments with them will not be possible.`,
+        confirmText: 'Deactivate',
         danger: true,
       });
       if (!ok) return;
       try {
         await api.delete(`/admin/doctors/${doctor.id}`);
-        toast('Лікаря деактивовано', 'info');
+        toast('Doctor deactivated', 'info');
         reload();
       } catch (e) { toast(e.message, 'error'); }
     } else {
@@ -126,7 +124,7 @@ export default async function adminDoctors({ navigate }) {
         await api.put(`/admin/doctors/${id}`, {
           full_name, email, phone: phone || '', specialization_id, room: room || '', bio: bio || '', experience_years, slot_minutes, is_active: true,
         });
-        toast('Лікаря активовано');
+        toast('Doctor activated');
         reload();
       } catch (e) { toast(e.message, 'error'); }
     }
@@ -135,25 +133,25 @@ export default async function adminDoctors({ navigate }) {
   function render() {
     const rows = doctors.filter((d) => !query || `${d.full_name} ${d.specialization_name} ${d.email}`.toLowerCase().includes(query));
     setChildren(holder, table([
-      { title: 'Лікар', render: (d) => h('div', { class: 'person' }, avatar(d.full_name, 'sm'), h('div', {}, h('b', {}, d.full_name), h('div', { class: 'muted small' }, d.email))) },
-      { title: 'Спеціалізація', render: (d) => h('div', {}, h('div', {}, d.specialization_name), h('div', { class: 'muted small nowrap' }, `${d.room ? `Каб. ${d.room} · ` : ''}прийом ${d.slot_minutes} хв`)) },
-      { title: 'Стаж', class: 'nowrap', render: (d) => experienceText(d.experience_years).replace('Стаж ', '') },
-      { title: 'Робочі дні', render: (d) => workingDaysChips(d.working_hours) },
-      { title: 'Статус', render: (d) => activeBadge(d.is_active) },
+      { title: 'Doctor', render: (d) => h('div', { class: 'person' }, avatar(d.full_name, 'sm'), h('div', {}, h('b', {}, d.full_name), h('div', { class: 'muted small' }, d.email))) },
+      { title: 'Specialization', render: (d) => h('div', {}, h('div', {}, d.specialization_name), h('div', { class: 'muted small nowrap' }, `${d.room ? `Room ${d.room} · ` : ''}${d.slot_minutes} min per visit`)) },
+      { title: 'Experience', class: 'nowrap', render: (d) => experienceText(d.experience_years).replace(' of experience', '') },
+      { title: 'Working days', render: (d) => workingDaysChips(d.working_hours) },
+      { title: 'Status', render: (d) => activeBadge(d.is_active) },
       {
         title: '', class: 'col-actions', render: (d) => h('div', { class: 'actions end' },
-          h('button', { type: 'button', class: 'icon-btn', title: 'Редагувати', onclick: () => openEditor(d) }, icon('edit', 17)),
-          h('button', { type: 'button', class: `icon-btn ${d.is_active ? 'danger' : 'success'}`, title: d.is_active ? 'Деактивувати' : 'Активувати', onclick: () => toggleActive(d) }, icon('power', 17))),
+          h('button', { type: 'button', class: 'icon-btn', title: 'Edit', onclick: () => openEditor(d) }, icon('edit', 17)),
+          h('button', { type: 'button', class: `icon-btn ${d.is_active ? 'danger' : 'success'}`, title: d.is_active ? 'Deactivate' : 'Activate', onclick: () => toggleActive(d) }, icon('power', 17))),
       },
-    ], rows, { empty: 'Лікарів не знайдено', emptyIcon: 'stethoscope' }));
+    ], rows, { empty: 'No doctors found', emptyIcon: 'stethoscope' }));
   }
   render();
 
-  const search = h('input', { type: 'search', class: 'input', placeholder: 'Пошук за ПІБ, спеціалізацією або email', oninput: debounce(() => { query = search.value.trim().toLowerCase(); render(); }, 200) });
+  const search = h('input', { type: 'search', class: 'input', placeholder: 'Search by name, specialization or email', oninput: debounce(() => { query = search.value.trim().toLowerCase(); render(); }, 200) });
 
   return h('div', { class: 'stack-lg' },
-    pageHeader('Лікарі', `Усього: ${doctors.length}, активних: ${doctors.filter((d) => d.is_active).length}`,
-      button('Додати лікаря', { onclick: () => openEditor() }, 'plus')),
+    pageHeader('Doctors', `Total: ${doctors.length}, active: ${doctors.filter((d) => d.is_active).length}`,
+      button('Add doctor', { onclick: () => openEditor() }, 'plus')),
     h('section', { class: 'card' },
       h('div', { class: 'filters' }, h('div', { class: 'search-box' }, icon('search', 18), search)),
       holder));

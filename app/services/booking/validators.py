@@ -1,9 +1,9 @@
-"""GoF Chain of Responsibility: перевірка запиту на запис до лікаря.
+"""GoF Chain of Responsibility: validating a request to book a doctor.
 
-Кожне бізнес-правило — окремий маленький клас (SRP). Ланцюжок збирається
-один раз у ``build_booking_chain``; щоб додати нове правило (наприклад,
-«не більше 2 записів до одного лікаря на тиждень»), достатньо написати новий
-клас і вставити його в ланцюжок, не змінюючи наявні (OCP).
+Each business rule is a separate small class (SRP). The chain is assembled
+once in ``build_booking_chain``; to add a new rule (e.g. "no more than
+2 appointments with the same doctor per week"), write a new class and
+insert it into the chain without changing the existing ones (OCP).
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ class BookingContext:
     starts_at: datetime
     now: datetime
     settings: ClinicSettings
-    appointments: object  # AppointmentRepository (передається, щоб правила могли звертатися до БД)
+    appointments: object
 
     @property
     def ends_at(self) -> datetime:
@@ -40,7 +40,7 @@ class BookingValidator(ABC):
 
     def set_next(self, validator: "BookingValidator") -> "BookingValidator":
         self._next = validator
-        return validator  # дозволяє писати a.set_next(b).set_next(c)
+        return validator
 
     def validate(self, ctx: BookingContext) -> None:
         self.check(ctx)
@@ -59,7 +59,7 @@ class PatientActiveValidator(BookingValidator):
 
     def check(self, ctx: BookingContext) -> None:
         if not ctx.patient.is_active:
-            self.reject("Обліковий запис пацієнта заблоковано. Зверніться до реєстратури.")
+            self.reject("The patient's account is blocked. Please contact reception.")
 
 
 class DoctorAvailableValidator(BookingValidator):
@@ -67,7 +67,7 @@ class DoctorAvailableValidator(BookingValidator):
 
     def check(self, ctx: BookingContext) -> None:
         if ctx.doctor is None or not ctx.doctor.is_active:
-            self.reject("Лікар недоступний для запису.")
+            self.reject("This doctor is not available for booking.")
 
 
 class NotInPastValidator(BookingValidator):
@@ -75,7 +75,7 @@ class NotInPastValidator(BookingValidator):
 
     def check(self, ctx: BookingContext) -> None:
         if ctx.starts_at <= ctx.now:
-            self.reject("Не можна записатися на час, що вже минув.")
+            self.reject("You cannot book a time that has already passed.")
 
 
 class BookingHorizonValidator(BookingValidator):
@@ -84,7 +84,7 @@ class BookingHorizonValidator(BookingValidator):
     def check(self, ctx: BookingContext) -> None:
         limit = ctx.now + timedelta(days=ctx.settings.booking_horizon_days)
         if ctx.starts_at > limit:
-            self.reject(f"Записатися можна не більше ніж на {ctx.settings.booking_horizon_days} днів уперед.")
+            self.reject(f"You can book no more than {ctx.settings.booking_horizon_days} days ahead.")
 
 
 class WorkingHoursValidator(BookingValidator):
@@ -93,7 +93,7 @@ class WorkingHoursValidator(BookingValidator):
     def check(self, ctx: BookingContext) -> None:
         assert ctx.doctor is not None
         if not ctx.doctor.is_valid_slot(ctx.starts_at):
-            self.reject("Обраний час не входить у графік прийому лікаря.")
+            self.reject("The selected time is outside the doctor's working hours.")
 
 
 class SlotFreeValidator(BookingValidator):
@@ -102,7 +102,7 @@ class SlotFreeValidator(BookingValidator):
     def check(self, ctx: BookingContext) -> None:
         assert ctx.doctor is not None
         if ctx.appointments.is_doctor_slot_taken(ctx.doctor.id, ctx.starts_at):
-            self.reject("Цей час уже зайнятий. Оберіть, будь ласка, інший.")
+            self.reject("This time is already taken. Please choose another one.")
 
 
 class PatientOverlapValidator(BookingValidator):
@@ -110,7 +110,7 @@ class PatientOverlapValidator(BookingValidator):
 
     def check(self, ctx: BookingContext) -> None:
         if ctx.appointments.patient_has_overlap(ctx.patient.id, ctx.starts_at, ctx.ends_at):
-            self.reject("У вас уже є інший запис на цей час.")
+            self.reject("You already have another appointment at this time.")
 
 
 class PatientLimitValidator(BookingValidator):
@@ -119,11 +119,11 @@ class PatientLimitValidator(BookingValidator):
     def check(self, ctx: BookingContext) -> None:
         limit = ctx.settings.max_active_appointments
         if ctx.appointments.count_active_future(ctx.patient.id, ctx.now) >= limit:
-            self.reject(f"Досягнуто ліміт активних записів ({limit}). Скасуйте непотрібний запис.")
+            self.reject(f"Active appointment limit reached ({limit}). Cancel an appointment you no longer need.")
 
 
 def build_booking_chain() -> BookingValidator:
-    """Порядок важливий: дешеві перевірки — першими, запити до БД — останніми."""
+    """Order matters: cheap checks first, database queries last."""
     head = PatientActiveValidator()
     (head.set_next(DoctorAvailableValidator())
          .set_next(NotInPastValidator())

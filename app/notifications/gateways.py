@@ -1,10 +1,10 @@
-"""«Сторонні» клієнти доставки з власними, несумісними з Notifier інтерфейсами.
+"""Third-party delivery clients with their own interfaces, incompatible with Notifier.
 
-* Email-клієнти мають інтерфейс як у smtplib: ``sendmail(from, to, raw_message)``.
-* SMS-шлюз імітує HTTP API SMS-провайдера: ``post_message(payload) -> dict``.
+* E-mail clients have an smtplib-like interface: ``sendmail(from, to, raw_message)``.
+* The SMS gateway emulates an SMS provider's HTTP API: ``post_message(payload) -> dict``.
 
-У режимі розробки повідомлення не відправляються назовні, а записуються в
-папку ``instance/outbox`` — так можна побачити, що саме отримав би пацієнт.
+In development, messages are not sent anywhere; they are written to the
+``instance/outbox`` folder so you can see exactly what the patient would receive.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ class EmailClient(Protocol):
 
 
 class SmtpEmailClient:
-    """Реальна відправка через SMTP-сервер (якщо задано MEDBOOK_SMTP_HOST)."""
+    """Real delivery through an SMTP server (if MEDBOOK_SMTP_HOST is set)."""
 
     def __init__(self, host: str, port: int, user: str = "", password: str = "") -> None:
         self.host, self.port, self.user, self.password = host, port, user, password
@@ -35,7 +35,7 @@ class SmtpEmailClient:
 
 
 class OutboxEmailClient:
-    """Dev-заглушка SMTP: зберігає лист у файл .eml."""
+    """Dev SMTP stub: saves the message to an .eml file."""
 
     def __init__(self, outbox_dir: str) -> None:
         self.dir = Path(outbox_dir) / "email"
@@ -48,7 +48,7 @@ class OutboxEmailClient:
 
 
 class SmsGatewayClient:
-    """Імітація HTTP API SMS-провайдера (формат запиту як у TurboSMS)."""
+    """Emulates an SMS provider's HTTP API (request format as in TurboSMS)."""
 
     def __init__(self, outbox_dir: str) -> None:
         self.log_file = Path(outbox_dir) / "sms.log"

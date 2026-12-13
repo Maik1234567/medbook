@@ -1,4 +1,4 @@
-"""Ієрархія доменних винятків. API-шар перетворює їх на HTTP-відповіді."""
+"""Domain exception hierarchy. The API layer turns them into HTTP responses."""
 from __future__ import annotations
 
 from typing import Any, Optional
@@ -45,6 +45,6 @@ class InvalidTransitionError(DomainError):
 
 
 class BookingRejected(DomainError):
-    """Запис відхилено одним з валідаторів ланцюжка."""
+    """The booking was rejected by one of the validators in the chain."""
     code = "booking_rejected"
     http_status = 409

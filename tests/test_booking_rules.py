@@ -13,9 +13,9 @@ TUESDAY_9 = datetime(2026, 12, 8, 9, 0)
 
 def test_builder_computes_end_from_doctor_slot(world):
     appt = (AppointmentBuilder().for_patient(world["patient"].id).with_doctor(world["doctor"])
-            .starting_at(TUESDAY_9).with_reason("  Check-up ").build())
+            .starting_at(TUESDAY_9).with_reason("  Огляд ").build())
     assert appt.ends_at == datetime(2026, 12, 8, 9, 30)
-    assert appt.reason == "Check-up" and appt.status is S.SCHEDULED
+    assert appt.reason == "Огляд" and appt.status is S.SCHEDULED
 
 
 def test_builder_requires_mandatory_parts():
@@ -35,8 +35,8 @@ def test_chain_links_are_ordered():
 
 
 def test_book_happy_path_publishes_notifications(container, world):
-    appt = container.booking.book(world["patient"], world["doctor"].id, TUESDAY_9, "Cough")
-    assert appt.id and appt.status is S.SCHEDULED and appt.doctor_name == "Test Doctor"
+    appt = container.booking.book(world["patient"], world["doctor"].id, TUESDAY_9, "Кашель")
+    assert appt.id and appt.status is S.SCHEDULED and appt.doctor_name == "Лікар Тест"
     notes = container.notifications.for_user(world["patient"].id)
     assert {n.channel.value for n in notes} == {"email", "in_app"}
     assert any(n.event == "appointment_booked" for n in container.notifications.for_user(world["doctor"].id))
@@ -95,10 +95,10 @@ def test_patient_late_cancel_is_rejected(container, world, clock):
 def test_complete_only_on_appointment_day(container, world, clock):
     appt = container.booking.book(world["patient"], world["doctor"].id, TUESDAY_9)
     with pytest.raises(ValidationError):
-        container.booking.complete(world["doctor"], appt.id, "early")
+        container.booking.complete(world["doctor"], appt.id, "рано")
     clock.moment = datetime(2026, 12, 8, 9, 20)
-    done = container.booking.complete(world["doctor"], appt.id, "Recommendations")
-    assert done.status is S.COMPLETED and done.doctor_notes == "Recommendations"
+    done = container.booking.complete(world["doctor"], appt.id, "Рекомендації")
+    assert done.status is S.COMPLETED and done.doctor_notes == "Рекомендації"
 
 
 def test_slots_mark_busy_and_past(container, world, clock):

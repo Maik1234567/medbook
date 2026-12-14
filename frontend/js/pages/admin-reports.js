@@ -4,59 +4,59 @@ import { renderChart } from '../charts.js';
 
 const REPORTS = {
   'appointments-count': {
-    title: 'Number of appointments',
-    description: 'How many appointments were booked per day, month or doctor, broken down by status.',
-    groupBy: [['day', 'By day'], ['month', 'By month'], ['doctor', 'By doctor']],
+    title: 'Кількість прийомів',
+    description: 'Скільки записів створено на прийом за день, місяць або в розрізі лікарів, з розбивкою за статусами.',
+    groupBy: [['day', 'По днях'], ['month', 'По місяцях'], ['doctor', 'По лікарях']],
     defaults: () => ({ from: toISODate(addDays(new Date(), -30)), to: toISODate(addDays(new Date(), 14)), group_by: 'day' }),
   },
   'doctor-workload': {
-    title: 'Doctor workload',
-    description: "Ratio of booked slots to the slots available in each doctor's working hours.",
+    title: 'Завантаженість лікарів',
+    description: 'Співвідношення зайнятих слотів до доступних за графіком роботи кожного лікаря.',
     groupBy: null,
     defaults: () => ({ from: toISODate(addDays(new Date(), -30)), to: toISODate(addDays(new Date(), 14)) }),
   },
   'new-patients': {
-    title: 'New patients',
-    description: 'New patient registrations in the system over time.',
-    groupBy: [['month', 'By month'], ['day', 'By day']],
+    title: 'Нові пацієнти',
+    description: 'Динаміка реєстрацій нових пацієнтів у системі.',
+    groupBy: [['month', 'По місяцях'], ['day', 'По днях']],
     defaults: () => ({ from: toISODate(addDays(new Date(), -180)), to: toISODate(new Date()), group_by: 'month' }),
   },
 };
 
 const SUMMARY_LABELS = {
-  total: 'Total',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-  no_show: 'No-shows',
-  upcoming: 'Scheduled',
-  scheduled: 'Scheduled',
-  confirmed: 'Confirmed',
-  active: 'Active',
-  doctors: 'Doctors',
-  patients: 'Patients',
-  new_patients: 'New patients',
-  total_patients: 'Total patients',
-  average_load: 'Average workload',
-  avg_load: 'Average workload',
-  avg_load_pct: 'Average workload',
-  average_load_pct: 'Average workload',
-  booked_slots: 'Booked slots',
-  available_slots: 'Available slots',
-  total_slots: 'Slots in schedule',
-  busiest_doctor: 'Busiest',
-  peak: 'Peak',
-  peak_label: 'Peak',
-  average: 'Average',
-  average_per_period: 'Average per period',
-  periods: 'Periods',
-  completion_rate: 'Completion rate',
-  no_show_rate: 'No-show rate',
-  attendance_pct: 'Patient attendance',
-  avg_workload_pct: 'Average workload',
-  busiest: 'Busiest doctor',
-  total_booked: 'Booked slots',
-  total_capacity: 'Slots in schedule',
-  avg_per_period: 'Average per period',
+  total: 'Усього',
+  completed: 'Відбулося',
+  cancelled: 'Скасовано',
+  no_show: 'Неявок',
+  upcoming: 'Заплановано',
+  scheduled: 'Заплановано',
+  confirmed: 'Підтверджено',
+  active: 'Активних',
+  doctors: 'Лікарів',
+  patients: 'Пацієнтів',
+  new_patients: 'Нових пацієнтів',
+  total_patients: 'Усього пацієнтів',
+  average_load: 'Середня завантаженість',
+  avg_load: 'Середня завантаженість',
+  avg_load_pct: 'Середня завантаженість',
+  average_load_pct: 'Середня завантаженість',
+  booked_slots: 'Зайнято слотів',
+  available_slots: 'Доступно слотів',
+  total_slots: 'Слотів за графіком',
+  busiest_doctor: 'Найзавантаженіший',
+  peak: 'Пік',
+  peak_label: 'Пік',
+  average: 'У середньому',
+  average_per_period: 'У середньому за період',
+  periods: 'Періодів',
+  completion_rate: 'Частка тих, що відбулися',
+  no_show_rate: 'Частка неявок',
+  attendance_pct: 'Явка пацієнтів',
+  avg_workload_pct: 'Середня завантаженість',
+  busiest: 'Найзавантаженіший лікар',
+  total_booked: 'Зайнято слотів',
+  total_capacity: 'Слотів у графіку',
+  avg_per_period: 'У середньому за період',
 };
 const SUMMARY_ORDER = ['total', 'completed', 'upcoming', 'cancelled', 'no_show', 'attendance_pct', 'avg_workload_pct', 'total_booked', 'total_capacity', 'busiest', 'new_patients', 'avg_per_period', 'total_patients'];
 const TONES = ['teal', 'blue', 'green', 'amber', 'rose', 'violet', 'slate'];
@@ -93,12 +93,12 @@ export default async function adminReports({ query }) {
       load();
     };
     [fromI, toI, groupSel].forEach((el) => el && el.addEventListener('change', apply));
-    const csvBtn = h('button', { type: 'button', class: 'btn btn-outline' }, icon('download', 16), 'Export CSV');
+    const csvBtn = h('button', { type: 'button', class: 'btn btn-outline' }, icon('download', 16), 'Експорт CSV');
     csvBtn.addEventListener('click', async () => {
       csvBtn.disabled = true;
       try {
         await api.download(`/reports/${current}`, { ...params, format: 'csv' }, `${current}_${params.from}_${params.to}.csv`);
-        toast('CSV file downloaded');
+        toast('CSV-файл завантажено');
       } catch (e) {
         toast(e.message, 'error');
       } finally {
@@ -106,16 +106,16 @@ export default async function adminReports({ query }) {
       }
     });
     setChildren(controls,
-      h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'Period from'), fromI),
-      h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'to'), toI),
-      groupSel ? h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'Grouping'), groupSel) : null,
+      h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'Період з'), fromI),
+      h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'по'), toI),
+      groupSel ? h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'Групування'), groupSel) : null,
       h('div', { class: 'filters-end' },
-        h('button', { type: 'button', class: 'btn btn-primary', onclick: apply }, icon('refresh', 16), 'Generate'),
+        h('button', { type: 'button', class: 'btn btn-primary', onclick: apply }, icon('refresh', 16), 'Сформувати'),
         csvBtn));
   }
 
   async function load() {
-    setChildren(body, loader('Generating report…'));
+    setChildren(body, loader('Формуємо звіт…'));
     try {
       const report = await api.get(`/reports/${current}`, params);
       const rank = (k) => { const i = SUMMARY_ORDER.indexOf(k); return i === -1 ? 99 : i; };
@@ -131,11 +131,11 @@ export default async function adminReports({ query }) {
             h('span', { class: 'muted small' }, `${fmtDate(report.params?.from || params.from)} — ${fmtDate(report.params?.to || params.to)}`)),
           renderChart(report.chart)),
         h('section', { class: 'card' },
-          h('h2', { class: 'card-title' }, 'Report data'),
+          h('h2', { class: 'card-title' }, 'Дані звіту'),
           table(columns.map((c) => {
             const textual = c.key === 'label' || typeof (report.rows[0] || {})[c.key] === 'string';
             return { title: c.title, class: c.key === 'label' ? 'col-name' : textual ? '' : 'num', render: (row) => (c.key === 'label' ? h('b', {}, row.label) : formatValue(c.key, row[c.key])) };
-          }), report.rows || [], { empty: 'No data for the selected period', emptyIcon: 'chart', pageSize: 15 })));
+          }), report.rows || [], { empty: 'Немає даних за обраний період', emptyIcon: 'chart', pageSize: 15 })));
     } catch (e) {
       setChildren(body, errorBox(e));
     }
@@ -153,7 +153,7 @@ export default async function adminReports({ query }) {
   load();
 
   return h('div', { class: 'stack-lg' },
-    pageHeader('Reports', 'Clinic performance analytics for the selected period'),
+    pageHeader('Звіти', 'Аналітика роботи клініки за обраний період'),
     tabBar,
     description,
     controls,

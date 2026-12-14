@@ -30,10 +30,10 @@ def register_api(app: Flask) -> None:
         if not request.path.startswith("/api/"):
             return exc
         codes = {404: "not_found", 405: "method_not_allowed", 400: "bad_request"}
-        messages = {404: "Resource not found", 405: "Method not allowed"}
+        messages = {404: "Ресурс не знайдено", 405: "Метод не підтримується"}
         return _error(codes.get(exc.code, "http_error"), messages.get(exc.code, exc.description), exc.code)
 
     @app.errorhandler(Exception)
     def handle_unexpected(exc: Exception):
         log.exception("Unhandled error")
-        return _error("server_error", "Internal server error", 500)
+        return _error("server_error", "Внутрішня помилка сервера", 500)

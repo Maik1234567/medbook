@@ -14,7 +14,7 @@ from app.notifications.decorators import (LoggingNotifierDecorator, PersistingNo
                                           RetryNotifierDecorator)
 from app.notifications.notifier import DeliveryResult, Notifier
 
-MSG = Message(user_id=1, subject="Subject", body="Text", event="test", email="a@b.ua", phone="067 123 45 67")
+MSG = Message(user_id=1, subject="Тема", body="Текст", event="test", email="a@b.ua", phone="067 123 45 67")
 
 
 class FakeSmtp:

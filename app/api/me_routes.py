@@ -47,7 +47,7 @@ def my_appointments():
         flt.start_before = now
         flt.newest_first = True
     elif scope != "all":
-        raise ValidationError("scope must be upcoming, past or all")
+        raise ValidationError("scope має бути upcoming, past або all")
 
     day = arg_date("date")
     if day:
@@ -61,7 +61,7 @@ def my_appointments():
         try:
             flt.statuses = [AppointmentStatus(request.args["status"])]
         except ValueError as exc:
-            raise ValidationError("Unknown appointment status") from exc
+            raise ValidationError("Невідомий статус запису") from exc
 
     resolve = c.booking.actions_resolver(user)
     return jsonify([appointment_to_dict(a, resolve(a)) for a in c.appointments.find(flt)])

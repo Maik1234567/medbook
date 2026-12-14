@@ -24,10 +24,10 @@ def auth_required(*roles: Role) -> Callable:
         def wrapper(*args, **kwargs):
             header = request.headers.get("Authorization", "")
             if not header.startswith("Bearer "):
-                raise AuthenticationError("Authentication required")
+                raise AuthenticationError("Потрібна автентифікація")
             user = container().auth.user_from_token(header[7:].strip())
             if roles and user.role not in roles:
-                raise PermissionDenied("Insufficient permissions")
+                raise PermissionDenied("Недостатньо прав доступу")
             g.user = user
             return view(*args, **kwargs)
 

@@ -46,15 +46,15 @@ class AppointmentPolicy:
     def ensure(self, action: str, appt: Appointment, user: User, now: datetime,
                settings: ClinicSettings) -> None:
         if not self.can_view(appt, user):
-            raise PermissionDenied("You do not have access to this appointment")
+            raise PermissionDenied("Немає доступу до цього запису")
         if not appt.state.can(action):
             return
         if action in self._role_actions(appt, user, now, settings):
             return
         if user.role is Role.PATIENT and action == CANCEL:
             raise ValidationError(
-                f"An appointment can be cancelled online no later than {settings.cancel_min_hours} h before it starts. "
-                f"Please call reception: {settings.clinic_phone}")
+                f"Скасувати запис онлайн можна не пізніше ніж за {settings.cancel_min_hours} год до прийому. "
+                f"Зателефонуйте до реєстратури: {settings.clinic_phone}")
         if action in (COMPLETE, NO_SHOW) and appt.starts_at.date() > now.date():
-            raise ValidationError("The outcome of an appointment can only be recorded on the day of the appointment or later")
-        raise PermissionDenied("Insufficient permissions for this action")
+            raise ValidationError("Позначити результат прийому можна лише в день прийому або пізніше")
+        raise PermissionDenied("Недостатньо прав для цієї дії")

@@ -12,10 +12,10 @@ export default async function myAppointments({ query }) {
       const all = await api.get('/me/appointments', { scope: 'all' });
       const count = (pred) => all.filter(pred).length;
       setChildren(statsRow,
-        statTile('Upcoming appointments', count((a) => ['scheduled', 'confirmed'].includes(a.status)), 'calendar', 'teal'),
-        statTile('Completed', count((a) => a.status === 'completed'), 'check', 'green'),
-        statTile('Cancelled', count((a) => a.status === 'cancelled'), 'x', 'slate'),
-        statTile('Total appointments', all.length, 'list', 'blue'));
+        statTile('Майбутні прийоми', count((a) => ['scheduled', 'confirmed'].includes(a.status)), 'calendar', 'teal'),
+        statTile('Відбулися', count((a) => a.status === 'completed'), 'check', 'green'),
+        statTile('Скасовані', count((a) => a.status === 'cancelled'), 'x', 'slate'),
+        statTile('Усього записів', all.length, 'list', 'blue'));
     } catch {
       setChildren(statsRow);
     }
@@ -27,9 +27,9 @@ export default async function myAppointments({ query }) {
       const items = await api.get('/me/appointments', { scope });
       if (!items.length) {
         setChildren(list, emptyState(
-          scope === 'upcoming' ? 'You have no scheduled appointments' : 'Your appointment history is empty so far',
+          scope === 'upcoming' ? 'У вас немає запланованих прийомів' : 'Історія прийомів поки порожня',
           'calendar',
-          scope === 'upcoming' ? h('a', { href: '#/doctors', class: 'btn btn-primary' }, icon('plus', 16), 'Book a doctor') : null));
+          scope === 'upcoming' ? h('a', { href: '#/doctors', class: 'btn btn-primary' }, icon('plus', 16), 'Записатися до лікаря') : null));
         return;
       }
       setChildren(list, ...items.map((a) => appointmentCard(a, { onChange: () => { load(); loadStats(); } })));
@@ -38,7 +38,7 @@ export default async function myAppointments({ query }) {
     }
   }
 
-  const tabBar = tabs([['upcoming', 'Upcoming'], ['past', 'History']], scope, (next) => {
+  const tabBar = tabs([['upcoming', 'Майбутні'], ['past', 'Історія']], scope, (next) => {
     scope = next;
     history.replaceState(null, '', `#/my/appointments${scope === 'past' ? '?scope=past' : ''}`);
     load();
@@ -48,8 +48,8 @@ export default async function myAppointments({ query }) {
   load();
 
   return h('div', { class: 'container page' },
-    pageHeader('My appointments', "Manage upcoming visits and read your doctors' conclusions",
-      h('a', { href: '#/doctors', class: 'btn btn-primary' }, icon('plus', 16), 'New appointment')),
+    pageHeader('Мої записи', 'Керуйте майбутніми візитами та переглядайте висновки лікарів',
+      h('a', { href: '#/doctors', class: 'btn btn-primary' }, icon('plus', 16), 'Новий запис')),
     statsRow,
     tabBar,
     list);

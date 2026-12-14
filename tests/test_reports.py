@@ -13,7 +13,7 @@ def test_grouping_strategies_build_buckets():
         "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]
     assert GroupByMonth().buckets(date(2026, 11, 15), date(2027, 2, 1)) == [
         "2026-11", "2026-12", "2027-01", "2027-02"]
-    assert GroupByMonth().label("2026-12") == "Dec 2026"
+    assert GroupByMonth().label("2026-12") == "гру 2026"
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ def test_appointments_count_by_day(container, booked):
 def test_appointments_count_by_doctor(container, booked):
     report = container.reports.create("appointments-count").generate(
         ReportParams(date(2026, 12, 1), date(2026, 12, 31), "doctor"))
-    assert report.rows[0]["label"] == "Test Doctor" and report.rows[0]["total"] == 3
+    assert report.rows[0]["label"] == "Лікар Тест" and report.rows[0]["total"] == 3
 
 
 def test_doctor_workload(container, booked):
@@ -68,4 +68,4 @@ def test_report_validation_and_unknown_report(container):
 def test_csv_export_has_bom_and_headers(container, booked):
     csv_text = container.reports.create("doctor-workload").generate(
         ReportParams(date(2026, 12, 7), date(2026, 12, 7))).to_csv()
-    assert csv_text.startswith("﻿Doctor;Specialization")
+    assert csv_text.startswith("﻿Лікар;Спеціалізація")

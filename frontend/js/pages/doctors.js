@@ -11,7 +11,7 @@ export default async function doctors({ query, navigate }) {
   const chips = h('div', { class: 'filter-chips' });
 
   function renderChips() {
-    const all = [['', 'All', specs.reduce((sum, s) => sum + (s.doctors_count || 0), 0)], ...specs.map((s) => [String(s.id), s.name, s.doctors_count])];
+    const all = [['', 'Усі', specs.reduce((sum, s) => sum + (s.doctors_count || 0), 0)], ...specs.map((s) => [String(s.id), s.name, s.doctors_count])];
     setChildren(chips, ...all.map(([id, name, count]) => h('button', {
       type: 'button',
       class: `filter-chip ${state.specialization_id === id ? 'active' : ''}`,
@@ -20,7 +20,7 @@ export default async function doctors({ query, navigate }) {
   }
 
   const searchInput = h('input', {
-    type: 'search', class: 'input', placeholder: "Search by doctor's first or last name", value: state.q, 'aria-label': 'Search',
+    type: 'search', class: 'input', placeholder: "Пошук за прізвищем або ім'ям лікаря", value: state.q, 'aria-label': 'Пошук',
     oninput: debounce(() => { state.q = searchInput.value.trim(); syncUrl(); load(); }, 300),
   });
 
@@ -39,10 +39,10 @@ export default async function doctors({ query, navigate }) {
     try {
       const list = await api.get('/doctors', { specialization_id: state.specialization_id, q: state.q });
       if (current !== seq) return;
-      counter.textContent = `Doctors found: ${list.length}`;
+      counter.textContent = `Знайдено лікарів: ${list.length}`;
       setChildren(results, ...(list.length
         ? list.map((d) => doctorCard(d, navigate))
-        : [emptyState('No doctors found. Try changing the filters or the search query.', 'search')]));
+        : [emptyState('Лікарів не знайдено. Спробуйте змінити фільтри або пошуковий запит.', 'search')]));
     } catch (e) {
       setChildren(results, errorBox(e));
     }
@@ -52,7 +52,7 @@ export default async function doctors({ query, navigate }) {
   load();
 
   return h('div', { class: 'container page' },
-    pageHeader('Our doctors', 'Choose a specialist and book a time that suits you'),
+    pageHeader('Наші лікарі', 'Оберіть спеціаліста та запишіться на зручний для вас час'),
     h('div', { class: 'card toolbar' },
       h('div', { class: 'search-box' }, icon('search', 18), searchInput),
       chips),

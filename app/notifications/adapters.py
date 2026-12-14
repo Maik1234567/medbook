@@ -24,7 +24,7 @@ class EmailNotifierAdapter(Notifier):
 
     def send(self, message: Message) -> DeliveryResult:
         if not message.email:
-            return DeliveryResult(False, info="No e-mail address")
+            return DeliveryResult(False, info="Немає e-mail адреси")
         mime = EmailMessage()
         mime["From"] = self._sender
         mime["To"] = message.email
@@ -52,7 +52,7 @@ class SmsNotifierAdapter(Notifier):
     def send(self, message: Message) -> DeliveryResult:
         phone = self.normalize_phone(message.phone)
         if len(phone) < 11:
-            return DeliveryResult(False, info="No valid phone number")
+            return DeliveryResult(False, info="Немає коректного номера телефону")
         text = f"{message.subject}. {message.body}"[: self.MAX_LEN]
         response = self._gateway.post_message({"recipients": [phone],
                                                "sms": {"sender": self._sender, "text": text}})

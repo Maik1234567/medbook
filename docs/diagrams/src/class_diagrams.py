@@ -16,7 +16,7 @@ OUT = Path(__file__).resolve().parent.parent
 PATTERNS = {
     "singleton": ("Singleton", "#F48FB1"),
     "factory": ("Factory Method", "#BCAAA4"),
-    "simplefactory": ("Simple Factory (not GoF)", "#E8DDD8"),
+    "simplefactory": ("Simple Factory (не GoF)", "#E8DDD8"),
     "builder": ("Builder", "#FFB74D"),
     "adapter": ("Adapter", "#81D4FA"),
     "decorator": ("Decorator", "#B39DDB"),
@@ -26,7 +26,7 @@ PATTERNS = {
     "strategy": ("Strategy", "#80CBC4"),
     "template": ("Template Method", "#DCE775"),
     "cor": ("Chain of Responsibility", "#9FA8DA"),
-    "repository": ("Repository (not GoF)", "#CFD8DC"),
+    "repository": ("Repository (не GoF)", "#CFD8DC"),
 }
 
 C: dict[str, tuple] = {}
@@ -36,7 +36,7 @@ def cls(cid, name, patterns=(), kind="", attrs=(), methods=(), pkg=""):
     C[cid] = (name, tuple(patterns), kind, tuple(attrs), tuple(methods), pkg)
 
 
-cls("Api", "REST controllers\n(Flask Blueprints)", (), "", ("api: Blueprint /api/v1",),
+cls("Api", "REST-контролери\n(Flask Blueprints)", (), "", ("api: Blueprint /api/v1",),
     ("auth_routes, catalog_routes", "me_routes, appointment_routes", "admin_routes, report_routes",
      "@auth_required(*roles)"), "api")
 cls("Container", "Container", (), "", ("booking, auth, admin,", "reports, reminders, ..."),
@@ -304,15 +304,15 @@ rel("ReminderService", "EventBus", "assoc", "publish")
 rel("ReminderScheduler", "ReminderService", "assoc")
 
 PACKAGES = {
-    "api": "Presentation layer (REST API)",
-    "booking": "services.booking: doctor booking",
-    "services": "services: accounts, administration, reminders",
-    "reports": "services.reports: reports",
-    "events": "events: domain events",
-    "notifications": "notifications: notification delivery",
-    "domain": "domain: domain model",
-    "state": "domain.appointment_states: appointment states",
-    "infra": "infrastructure: data access",
+    "api": "Шар представлення (REST API)",
+    "booking": "services.booking — запис на прийом",
+    "services": "services — облікові записи, адміністрування, нагадування",
+    "reports": "services.reports — звіти",
+    "events": "events — доменні події",
+    "notifications": "notifications — доставка сповіщень",
+    "domain": "domain — доменна модель",
+    "state": "domain.appointment_states — стани запису",
+    "infra": "infrastructure — доступ до даних",
 }
 
 
@@ -365,7 +365,7 @@ def legend(used: set[str]) -> str:
         f'<TR><TD BGCOLOR="{PATTERNS[p][1]}" WIDTH="22"> </TD><TD ALIGN="LEFT">{esc(PATTERNS[p][0])}</TD></TR>'
         for p in PATTERNS if p in used)
     return ('legend [shape=plaintext, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="3" COLOR="#37474F">'
-            '<TR><TD COLSPAN="2"><B>Pattern legend</B></TD></TR>' + rows + "</TABLE>>];")
+            '<TR><TD COLSPAN="2"><B>Позначення патернів</B></TD></TR>' + rows + "</TABLE>>];")
 
 
 def render(name: str, ids: list[str], detailed: bool, rankdir: str = "BT", extra: str = "",
@@ -532,7 +532,7 @@ def render_grid(name: str, ids: list[str], rows: list[list[str]], detailed: bool
 cls("Validators", "PatientActiveValidator, DoctorAvailableValidator,\nNotInPastValidator, BookingHorizonValidator,\n"
     "WorkingHoursValidator, SlotFreeValidator,\nPatientOverlapValidator, PatientLimitValidator", ("cor",), "", (),
     (), "booking")
-rel("Validators", "BookingValidator", "inherit", "8 classes")
+rel("Validators", "BookingValidator", "inherit", "8 класів")
 
 OVERVIEW_ROWS = """
   Appointment -> EventBus [style=invis, minlen=2];

@@ -24,4 +24,4 @@ class ReportFactory:
         try:
             return self._builders[slug]()
         except KeyError as exc:
-            raise NotFoundError(f"Report '{slug}' does not exist") from exc
+            raise NotFoundError(f"Звіт «{slug}» не існує") from exc

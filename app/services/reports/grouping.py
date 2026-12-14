@@ -11,7 +11,7 @@ from datetime import date, timedelta
 
 from app.domain.errors import ValidationError
 
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTHS = ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"]
 
 
 class GroupingStrategy(ABC):
@@ -30,7 +30,7 @@ class GroupingStrategy(ABC):
 
 
 class GroupByDay(GroupingStrategy):
-    slug, column_title = "day", "Day"
+    slug, column_title = "day", "День"
 
     def key_for(self, moment: date, item: object = None) -> str:
         return moment.strftime("%Y-%m-%d")
@@ -43,7 +43,7 @@ class GroupByDay(GroupingStrategy):
 
 
 class GroupByMonth(GroupingStrategy):
-    slug, column_title = "month", "Month"
+    slug, column_title = "month", "Місяць"
 
     def key_for(self, moment: date, item: object = None) -> str:
         return moment.strftime("%Y-%m")
@@ -60,7 +60,7 @@ class GroupByMonth(GroupingStrategy):
 
 
 class GroupByDoctor(GroupingStrategy):
-    slug, column_title = "doctor", "Doctor"
+    slug, column_title = "doctor", "Лікар"
 
     def key_for(self, moment: date, item: object = None) -> str:
         return getattr(item, "doctor_name", "—")
@@ -73,5 +73,5 @@ GROUPINGS: dict[str, type[GroupingStrategy]] = {
 
 def grouping_for(slug: str, allowed: tuple[str, ...]) -> GroupingStrategy:
     if slug not in allowed or slug not in GROUPINGS:
-        raise ValidationError(f"Unsupported grouping: {slug}", {"allowed": list(allowed)})
+        raise ValidationError(f"Непідтримуване групування: {slug}", {"allowed": list(allowed)})
     return GROUPINGS[slug]()

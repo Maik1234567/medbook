@@ -66,9 +66,9 @@ class ReportTemplate(ABC):
 
     def validate(self, params: ReportParams) -> ReportParams:
         if params.start > params.end:
-            raise ValidationError("The period start date is after the end date")
+            raise ValidationError("Дата початку періоду пізніша за дату завершення")
         if (params.end - params.start).days > MAX_RANGE_DAYS:
-            raise ValidationError("The report period cannot exceed 3 years")
+            raise ValidationError("Період звіту не може перевищувати 3 роки")
         if params.group_by is None:
             params.group_by = self.default_group_by
         return params

@@ -21,15 +21,15 @@ if TYPE_CHECKING:
     from .entities import Appointment
 
 CONFIRM, CANCEL, COMPLETE, NO_SHOW = "confirm", "cancel", "complete", "no_show"
-ACTION_LABELS = {CONFIRM: "confirm", CANCEL: "cancel", COMPLETE: "complete the appointment",
-                 NO_SHOW: "mark a no-show"}
+ACTION_LABELS = {CONFIRM: "підтвердити", CANCEL: "скасувати", COMPLETE: "завершити прийом",
+                 NO_SHOW: "позначити неявку"}
 
 STATUS_LABELS = {
-    AppointmentStatus.SCHEDULED: "scheduled",
-    AppointmentStatus.CONFIRMED: "confirmed",
-    AppointmentStatus.COMPLETED: "completed",
-    AppointmentStatus.CANCELLED: "cancelled",
-    AppointmentStatus.NO_SHOW: "patient did not show up",
+    AppointmentStatus.SCHEDULED: "заплановано",
+    AppointmentStatus.CONFIRMED: "підтверджено",
+    AppointmentStatus.COMPLETED: "відбувся",
+    AppointmentStatus.CANCELLED: "скасовано",
+    AppointmentStatus.NO_SHOW: "пацієнт не з'явився",
 }
 
 
@@ -41,7 +41,7 @@ class AppointmentState(ABC):
 
     def _deny(self, action: str) -> None:
         raise InvalidTransitionError(
-            f"Cannot {ACTION_LABELS[action]}: the appointment is '{STATUS_LABELS[self.status]}'",
+            f"Неможливо {ACTION_LABELS[action]}: запис має статус «{STATUS_LABELS[self.status]}»",
             {"status": self.status.value, "action": action},
         )
 

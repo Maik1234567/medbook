@@ -16,9 +16,9 @@ def test_scheduled_can_be_confirmed_then_completed():
     a = make()
     a.confirm()
     assert a.status is S.CONFIRMED
-    a.complete("  Healthy  ")
+    a.complete("  Здоровий  ")
     assert a.status is S.COMPLETED
-    assert a.doctor_notes == "Healthy"
+    assert a.doctor_notes == "Здоровий"
 
 
 def test_cancel_records_who_cancelled():

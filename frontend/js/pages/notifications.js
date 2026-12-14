@@ -10,16 +10,16 @@ export default async function notifications() {
       h('span', { class: `notif-icon ch-${n.channel}` }, icon(CHANNEL_ICONS[n.channel] || 'bell', 18)),
       h('div', { class: 'notif-body' },
         h('div', { class: 'notif-top' },
-          h('b', {}, n.subject || EVENT_LABELS[n.event] || 'Notification'),
+          h('b', {}, n.subject || EVENT_LABELS[n.event] || 'Сповіщення'),
           h('span', { class: 'muted small' }, fmtDateTime(n.created_at))),
         h('p', {}, n.body),
         h('div', { class: 'notif-meta' },
           channelBadge(n.channel),
           n.event ? h('span', { class: 'chip' }, EVENT_LABELS[n.event] || n.event) : null,
-          n.status === 'failed' ? h('span', { class: 'chip chip-failed' }, 'Not delivered') : null)))))
-    : emptyState('No notifications yet. Booking confirmations and reminders will appear here.', 'bell');
+          n.status === 'failed' ? h('span', { class: 'chip chip-failed' }, 'Не доставлено') : null)))))
+    : emptyState('Сповіщень поки немає. Тут з’являтимуться підтвердження записів і нагадування.', 'bell');
 
   return h('div', { class: 'container page narrow' },
-    pageHeader('Notifications', 'Confirmations, reminders and changes to your appointments'),
+    pageHeader('Сповіщення', 'Підтвердження, нагадування та зміни ваших записів'),
     content);
 }

@@ -14,7 +14,7 @@ def json_body() -> dict:
     if data is None:
         return {}
     if not isinstance(data, (dict, list)):
-        raise ValidationError("Expected a JSON object")
+        raise ValidationError("Очікується JSON-об'єкт")
     return data
 
 
@@ -25,7 +25,7 @@ def arg_date(name: str, default: Optional[date] = None) -> Optional[date]:
     try:
         return date.fromisoformat(value)
     except ValueError as exc:
-        raise ValidationError(f"Parameter '{name}' must be a date in YYYY-MM-DD format") from exc
+        raise ValidationError(f"Параметр «{name}» має бути датою у форматі РРРР-ММ-ДД") from exc
 
 
 def arg_int(name: str) -> Optional[int]:
@@ -35,7 +35,7 @@ def arg_int(name: str) -> Optional[int]:
     try:
         return int(value)
     except ValueError as exc:
-        raise ValidationError(f"Parameter '{name}' must be a number") from exc
+        raise ValidationError(f"Параметр «{name}» має бути числом") from exc
 
 
 def day_start(d: date) -> datetime:

@@ -20,7 +20,7 @@ class AppointmentsCountReport(ReportTemplate):
     """Number of appointments per day / month / doctor."""
 
     slug = "appointments-count"
-    title = "Number of appointments"
+    title = "Кількість прийомів"
     default_group_by = "day"
     GROUPS = ("day", "month", "doctor")
 
@@ -54,16 +54,16 @@ class AppointmentsCountReport(ReportTemplate):
 
     def columns(self, params: ReportParams) -> list[dict]:
         strategy = grouping_for(params.group_by or self.default_group_by, self.GROUPS)
-        return [{"key": "label", "title": strategy.column_title}, {"key": "total", "title": "Total"},
-                {"key": "completed", "title": "Completed"}, {"key": "upcoming", "title": "Scheduled"},
-                {"key": "cancelled", "title": "Cancelled"}, {"key": "no_show", "title": "No-shows"}]
+        return [{"key": "label", "title": strategy.column_title}, {"key": "total", "title": "Усього"},
+                {"key": "completed", "title": "Відбулися"}, {"key": "upcoming", "title": "Заплановані"},
+                {"key": "cancelled", "title": "Скасовані"}, {"key": "no_show", "title": "Неявки"}]
 
     def chart(self, rows: list[dict], params: ReportParams) -> dict:
         return {"type": "bar", "stacked": True, "labels": [r["label"] for r in rows], "series": [
-            {"name": "Completed", "data": [r["completed"] for r in rows]},
-            {"name": "Scheduled", "data": [r["upcoming"] for r in rows]},
-            {"name": "Cancelled", "data": [r["cancelled"] for r in rows]},
-            {"name": "No-shows", "data": [r["no_show"] for r in rows]},
+            {"name": "Відбулися", "data": [r["completed"] for r in rows]},
+            {"name": "Заплановані", "data": [r["upcoming"] for r in rows]},
+            {"name": "Скасовані", "data": [r["cancelled"] for r in rows]},
+            {"name": "Неявки", "data": [r["no_show"] for r in rows]},
         ]}
 
     def summary(self, rows: list[dict], raw: Any, params: ReportParams) -> dict:
@@ -80,7 +80,7 @@ class DoctorWorkloadReport(ReportTemplate):
     """Doctor workload: how many schedule slots are taken by appointments."""
 
     slug = "doctor-workload"
-    title = "Doctor workload"
+    title = "Завантаженість лікарів"
 
     def __init__(self, appointments, doctors) -> None:
         self._appointments = appointments
@@ -109,14 +109,14 @@ class DoctorWorkloadReport(ReportTemplate):
         return sorted(rows, key=lambda r: -r["workload_pct"])
 
     def columns(self, params: ReportParams) -> list[dict]:
-        return [{"key": "label", "title": "Doctor"}, {"key": "specialization", "title": "Specialization"},
-                {"key": "capacity", "title": "Slots in schedule"}, {"key": "booked", "title": "Booked"},
-                {"key": "completed", "title": "Completed"}, {"key": "no_show", "title": "No-shows"},
-                {"key": "hours", "title": "Appointment hours"}, {"key": "workload_pct", "title": "Workload, %"}]
+        return [{"key": "label", "title": "Лікар"}, {"key": "specialization", "title": "Спеціалізація"},
+                {"key": "capacity", "title": "Слотів у графіку"}, {"key": "booked", "title": "Зайнято"},
+                {"key": "completed", "title": "Відбулися"}, {"key": "no_show", "title": "Неявки"},
+                {"key": "hours", "title": "Годин прийому"}, {"key": "workload_pct", "title": "Завантаженість, %"}]
 
     def chart(self, rows: list[dict], params: ReportParams) -> dict:
         return {"type": "bar", "horizontal": True, "unit": "%", "labels": [r["label"] for r in rows],
-                "series": [{"name": "Workload, %", "data": [r["workload_pct"] for r in rows]}]}
+                "series": [{"name": "Завантаженість, %", "data": [r["workload_pct"] for r in rows]}]}
 
     def summary(self, rows: list[dict], raw: Any, params: ReportParams) -> dict:
         if not rows:
@@ -130,7 +130,7 @@ class NewPatientsReport(ReportTemplate):
     """New patient registrations over time."""
 
     slug = "new-patients"
-    title = "New patients"
+    title = "Нові пацієнти"
     default_group_by = "month"
     GROUPS = ("day", "month")
 
@@ -156,13 +156,13 @@ class NewPatientsReport(ReportTemplate):
     def columns(self, params: ReportParams) -> list[dict]:
         strategy = grouping_for(params.group_by or self.default_group_by, self.GROUPS)
         return [{"key": "label", "title": strategy.column_title},
-                {"key": "new_patients", "title": "New patients"},
-                {"key": "total_patients", "title": "Total patients"}]
+                {"key": "new_patients", "title": "Нові пацієнти"},
+                {"key": "total_patients", "title": "Усього пацієнтів"}]
 
     def chart(self, rows: list[dict], params: ReportParams) -> dict:
         return {"type": "line", "labels": [r["label"] for r in rows], "series": [
-            {"name": "New patients", "data": [r["new_patients"] for r in rows]},
-            {"name": "Total patients", "data": [r["total_patients"] for r in rows]},
+            {"name": "Нові пацієнти", "data": [r["new_patients"] for r in rows]},
+            {"name": "Усього пацієнтів", "data": [r["total_patients"] for r in rows]},
         ]}
 
     def summary(self, rows: list[dict], raw: Any, params: ReportParams) -> dict:

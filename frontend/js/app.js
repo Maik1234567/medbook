@@ -3,47 +3,47 @@ import { api } from './api.js';
 import { h, icon, toast, loader, emptyState, ROLE_LABELS, avatar, button, setChildren } from './ui.js';
 
 const routes = [
-  { path: '/', load: () => import('./pages/home.js'), title: 'Home' },
-  { path: '/doctors', load: () => import('./pages/doctors.js'), title: 'Doctors' },
-  { path: '/doctors/:id', load: () => import('./pages/doctor-detail.js'), title: 'Doctor' },
-  { path: '/login', load: () => import('./pages/login.js'), title: 'Sign in', guestOnly: true },
-  { path: '/register', load: () => import('./pages/register.js'), title: 'Sign up', guestOnly: true },
+  { path: '/', load: () => import('./pages/home.js'), title: 'Головна' },
+  { path: '/doctors', load: () => import('./pages/doctors.js'), title: 'Лікарі' },
+  { path: '/doctors/:id', load: () => import('./pages/doctor-detail.js'), title: 'Лікар' },
+  { path: '/login', load: () => import('./pages/login.js'), title: 'Вхід', guestOnly: true },
+  { path: '/register', load: () => import('./pages/register.js'), title: 'Реєстрація', guestOnly: true },
 
-  { path: '/my/appointments', load: () => import('./pages/my-appointments.js'), title: 'My appointments', roles: ['patient'] },
-  { path: '/my/notifications', load: () => import('./pages/notifications.js'), title: 'Notifications', roles: ['patient', 'doctor', 'admin'] },
-  { path: '/my/profile', load: () => import('./pages/profile.js'), title: 'Profile', roles: ['patient', 'doctor', 'admin'] },
+  { path: '/my/appointments', load: () => import('./pages/my-appointments.js'), title: 'Мої записи', roles: ['patient'] },
+  { path: '/my/notifications', load: () => import('./pages/notifications.js'), title: 'Сповіщення', roles: ['patient', 'doctor', 'admin'] },
+  { path: '/my/profile', load: () => import('./pages/profile.js'), title: 'Профіль', roles: ['patient', 'doctor', 'admin'] },
 
-  { path: '/doctor/schedule', load: () => import('./pages/doctor-schedule.js'), title: 'My schedule', roles: ['doctor'] },
-  { path: '/doctor/history', load: () => import('./pages/doctor-history.js'), title: 'Appointment history', roles: ['doctor'] },
+  { path: '/doctor/schedule', load: () => import('./pages/doctor-schedule.js'), title: 'Мій розклад', roles: ['doctor'] },
+  { path: '/doctor/history', load: () => import('./pages/doctor-history.js'), title: 'Історія прийомів', roles: ['doctor'] },
 
-  { path: '/admin', load: () => import('./pages/admin-dashboard.js'), title: 'Dashboard', roles: ['admin'], admin: true },
-  { path: '/admin/appointments', load: () => import('./pages/admin-appointments.js'), title: 'Appointments', roles: ['admin'], admin: true },
-  { path: '/admin/doctors', load: () => import('./pages/admin-doctors.js'), title: 'Doctors', roles: ['admin'], admin: true },
-  { path: '/admin/specializations', load: () => import('./pages/admin-specializations.js'), title: 'Specializations', roles: ['admin'], admin: true },
-  { path: '/admin/patients', load: () => import('./pages/admin-patients.js'), title: 'Patients', roles: ['admin'], admin: true },
-  { path: '/admin/notifications', load: () => import('./pages/admin-notifications.js'), title: 'Notifications', roles: ['admin'], admin: true },
-  { path: '/admin/reports', load: () => import('./pages/admin-reports.js'), title: 'Reports', roles: ['admin'], admin: true },
-  { path: '/admin/audit', load: () => import('./pages/admin-audit.js'), title: 'Event log', roles: ['admin'], admin: true },
-  { path: '/admin/settings', load: () => import('./pages/admin-settings.js'), title: 'Settings', roles: ['admin'], admin: true },
+  { path: '/admin', load: () => import('./pages/admin-dashboard.js'), title: 'Дашборд', roles: ['admin'], admin: true },
+  { path: '/admin/appointments', load: () => import('./pages/admin-appointments.js'), title: 'Записи', roles: ['admin'], admin: true },
+  { path: '/admin/doctors', load: () => import('./pages/admin-doctors.js'), title: 'Лікарі', roles: ['admin'], admin: true },
+  { path: '/admin/specializations', load: () => import('./pages/admin-specializations.js'), title: 'Спеціалізації', roles: ['admin'], admin: true },
+  { path: '/admin/patients', load: () => import('./pages/admin-patients.js'), title: 'Пацієнти', roles: ['admin'], admin: true },
+  { path: '/admin/notifications', load: () => import('./pages/admin-notifications.js'), title: 'Сповіщення', roles: ['admin'], admin: true },
+  { path: '/admin/reports', load: () => import('./pages/admin-reports.js'), title: 'Звіти', roles: ['admin'], admin: true },
+  { path: '/admin/audit', load: () => import('./pages/admin-audit.js'), title: 'Журнал подій', roles: ['admin'], admin: true },
+  { path: '/admin/settings', load: () => import('./pages/admin-settings.js'), title: 'Налаштування', roles: ['admin'], admin: true },
 ];
 
 const NAV = {
-  guest: [['/', 'Home', 'home'], ['/doctors', 'Doctors', 'stethoscope']],
-  patient: [['/doctors', 'Doctors', 'stethoscope'], ['/my/appointments', 'My appointments', 'calendar'], ['/my/notifications', 'Notifications', 'bell'], ['/my/profile', 'Profile', 'user']],
-  doctor: [['/doctor/schedule', 'My schedule', 'calendar'], ['/doctor/history', 'Appointment history', 'list'], ['/my/notifications', 'Notifications', 'bell'], ['/my/profile', 'Profile', 'user']],
-  admin: [['/admin', 'Admin panel', 'shield'], ['/doctors', 'Doctor catalog', 'stethoscope'], ['/my/profile', 'Profile', 'user']],
+  guest: [['/', 'Головна', 'home'], ['/doctors', 'Лікарі', 'stethoscope']],
+  patient: [['/doctors', 'Лікарі', 'stethoscope'], ['/my/appointments', 'Мої записи', 'calendar'], ['/my/notifications', 'Сповіщення', 'bell'], ['/my/profile', 'Профіль', 'user']],
+  doctor: [['/doctor/schedule', 'Мій розклад', 'calendar'], ['/doctor/history', 'Історія прийомів', 'list'], ['/my/notifications', 'Сповіщення', 'bell'], ['/my/profile', 'Профіль', 'user']],
+  admin: [['/admin', 'Адмін-панель', 'shield'], ['/doctors', 'Каталог лікарів', 'stethoscope'], ['/my/profile', 'Профіль', 'user']],
 };
 
 const ADMIN_MENU = [
-  ['/admin', 'Dashboard', 'grid'],
-  ['/admin/appointments', 'Appointments', 'calendar'],
-  ['/admin/doctors', 'Doctors', 'stethoscope'],
-  ['/admin/specializations', 'Specializations', 'tag'],
-  ['/admin/patients', 'Patients', 'users'],
-  ['/admin/notifications', 'Notifications', 'bell'],
-  ['/admin/reports', 'Reports', 'chart'],
-  ['/admin/audit', 'Event log', 'activity'],
-  ['/admin/settings', 'Settings', 'settings'],
+  ['/admin', 'Дашборд', 'grid'],
+  ['/admin/appointments', 'Записи на прийом', 'calendar'],
+  ['/admin/doctors', 'Лікарі', 'stethoscope'],
+  ['/admin/specializations', 'Спеціалізації', 'tag'],
+  ['/admin/patients', 'Пацієнти', 'users'],
+  ['/admin/notifications', 'Сповіщення', 'bell'],
+  ['/admin/reports', 'Звіти', 'chart'],
+  ['/admin/audit', 'Журнал подій', 'activity'],
+  ['/admin/settings', 'Налаштування', 'settings'],
 ];
 
 
@@ -94,17 +94,17 @@ function renderHeader(currentPath) {
   const header = document.getElementById('app-header');
   const role = auth.role;
   const links = NAV[role] || NAV.guest;
-  const nav = h('nav', { class: 'main-nav', 'aria-label': 'Main menu' },
+  const nav = h('nav', { class: 'main-nav', 'aria-label': 'Головне меню' },
     links.map(([href, label, ic]) => h('a', { href: `#${href}`, class: `nav-link ${isActive(currentPath, href) ? 'active' : ''}` }, icon(ic, 17), label)));
 
   const right = auth.isAuthenticated
     ? h('div', { class: 'user-menu' },
       avatar(auth.user.full_name, 'sm'),
       h('div', { class: 'user-meta' }, h('span', { class: 'user-name' }, auth.user.full_name), h('span', { class: 'user-role' }, ROLE_LABELS[role])),
-      h('button', { type: 'button', class: 'icon-btn', title: 'Sign out', 'aria-label': 'Sign out', onclick: logout }, icon('logout', 18)))
+      h('button', { type: 'button', class: 'icon-btn', title: 'Вийти', 'aria-label': 'Вийти', onclick: logout }, icon('logout', 18)))
     : h('div', { class: 'auth-buttons' },
-      h('a', { href: '#/login', class: 'btn btn-ghost' }, 'Sign in'),
-      h('a', { href: '#/register', class: 'btn btn-primary' }, 'Sign up'));
+      h('a', { href: '#/login', class: 'btn btn-ghost' }, 'Увійти'),
+      h('a', { href: '#/register', class: 'btn btn-primary' }, 'Реєстрація'));
 
   setChildren(header, h('div', { class: 'container header-inner' }, brand(), nav, right));
 }
@@ -118,17 +118,17 @@ async function renderFooter() {
     clinicInfo = { clinic_name: 'MedBook' };
   }
   setChildren(footer, h('div', { class: 'container footer-inner' },
-    h('div', { class: 'footer-brand' }, brand(), h('p', { class: 'muted' }, 'Book a doctor online, with no queues or phone calls.')),
+    h('div', { class: 'footer-brand' }, brand(), h('p', { class: 'muted' }, 'Онлайн-запис до лікаря без черг і дзвінків.')),
     h('div', { class: 'footer-contacts' },
       h('b', {}, clinicInfo.clinic_name || 'MedBook'),
       clinicInfo.clinic_address ? h('span', {}, icon('home', 15), clinicInfo.clinic_address) : null,
       clinicInfo.clinic_phone ? h('span', {}, icon('phone', 15), clinicInfo.clinic_phone) : null),
-    h('div', { class: 'footer-copy muted' }, `© ${new Date().getFullYear()} MedBook · Course project for "Software Documentation and Design Patterns"`)));
+    h('div', { class: 'footer-copy muted' }, `© ${new Date().getFullYear()} MedBook · Курсова робота з дисципліни «Документування ПЗ та шаблони проєктування»`)));
 }
 
 function adminShell(currentPath, content) {
   const sidebar = h('aside', { class: 'admin-sidebar' },
-    h('div', { class: 'sidebar-title' }, icon('shield', 16), 'Administration'),
+    h('div', { class: 'sidebar-title' }, icon('shield', 16), 'Адміністрування'),
     h('nav', {}, ADMIN_MENU.map(([href, label, ic]) => h('a', {
       href: `#${href}`,
       class: `side-link ${(href === '/admin' ? currentPath === '/admin' : currentPath.startsWith(href)) ? 'active' : ''}`,
@@ -138,20 +138,20 @@ function adminShell(currentPath, content) {
 
 function logout() {
   auth.clear();
-  toast('You have signed out', 'info');
+  toast('Ви вийшли з системи', 'info');
   navigate('/');
 }
 
 function notFound() {
-  return h('div', { class: 'container page' }, emptyState('Page not found', 'search', button('Go to home page', { onclick: () => navigate('/') }, 'home')));
+  return h('div', { class: 'container page' }, emptyState('Сторінку не знайдено', 'search', button('На головну', { onclick: () => navigate('/') }, 'home')));
 }
 
 function forbidden() {
-  return h('div', { class: 'container page' }, emptyState('You do not have access to this page', 'shield', button('Go to my page', { onclick: () => navigate(homeFor(auth.role)) }, 'home')));
+  return h('div', { class: 'container page' }, emptyState('У вас немає доступу до цієї сторінки', 'shield', button('На мою сторінку', { onclick: () => navigate(homeFor(auth.role)) }, 'home')));
 }
 
 function failure(error) {
-  return h('div', { class: 'container page' }, emptyState(error?.message || 'Could not load the page', 'alert', button('Try again', { onclick: () => render() }, 'refresh')));
+  return h('div', { class: 'container page' }, emptyState(error?.message || 'Не вдалося завантажити сторінку', 'alert', button('Спробувати ще раз', { onclick: () => render() }, 'refresh')));
 }
 
 
@@ -178,7 +178,7 @@ async function render() {
   if (route.roles && !route.roles.includes(role)) {
     if (!auth.isAuthenticated) {
       auth.setRedirect(path);
-      toast('Sign in to continue', 'info');
+      toast('Увійдіть, щоб продовжити', 'info');
       navigate('/login', true);
       return;
     }
@@ -202,7 +202,7 @@ async function render() {
 }
 
 api.onUnauthorized = () => {
-  toast('Your session has expired. Please sign in again.', 'info');
+  toast('Сесія завершилась. Увійдіть знову.', 'info');
   navigate('/login', true);
 };
 

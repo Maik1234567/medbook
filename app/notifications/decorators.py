@@ -45,7 +45,7 @@ class RetryNotifierDecorator(NotifierDecorator):
                             attempt, self.attempts, self.channel.value, exc)
                 if attempt < self.attempts:
                     self._sleep(self.delay)
-        return DeliveryResult(False, info=f"Failed after {self.attempts} attempts: {last_error}")
+        return DeliveryResult(False, info=f"Помилка після {self.attempts} спроб: {last_error}")
 
 
 class LoggingNotifierDecorator(NotifierDecorator):

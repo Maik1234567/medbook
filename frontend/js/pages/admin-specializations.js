@@ -7,23 +7,23 @@ export default async function adminSpecializations({ navigate }) {
 
   function edit(spec = null) {
     const form = h('form', { class: 'stack' },
-      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Name'), h('input', { class: 'input', name: 'name', required: true, value: spec?.name || '', placeholder: 'For example: Cardiologist' })),
-      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Description'), h('textarea', { class: 'input', name: 'description', rows: 3, value: spec?.description || '' })));
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Назва'), h('input', { class: 'input', name: 'name', required: true, value: spec?.name || '', placeholder: 'Наприклад: Кардіолог' })),
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Опис'), h('textarea', { class: 'input', name: 'description', rows: 3, value: spec?.description || '' })));
     openModal({
-      title: spec ? 'Edit specialization' : 'New specialization',
+      title: spec ? 'Редагування спеціалізації' : 'Нова спеціалізація',
       body: form,
       actions: [
-        { label: 'Cancel', variant: 'btn-ghost' },
+        { label: 'Скасувати', variant: 'btn-ghost' },
         {
-          label: 'Save',
+          label: 'Зберегти',
           onClick: async () => {
             const data = readForm(form);
-            if (!data.name) { toast('Enter a name', 'error'); return false; }
+            if (!data.name) { toast('Вкажіть назву', 'error'); return false; }
             try {
               const payload = { name: data.name, description: data.description || '' };
               if (spec) await api.put(`/admin/specializations/${spec.id}`, payload);
               else await api.post('/admin/specializations', payload);
-              toast('Specialization saved');
+              toast('Спеціалізацію збережено');
               reload();
               return true;
             } catch (e) {
@@ -37,11 +37,11 @@ export default async function adminSpecializations({ navigate }) {
   }
 
   async function remove(spec) {
-    const ok = await confirmDialog({ title: 'Delete', message: `Delete the specialization "${spec.name}"?`, confirmText: 'Delete', danger: true });
+    const ok = await confirmDialog({ title: 'Видалення', message: `Видалити спеціалізацію «${spec.name}»?`, confirmText: 'Видалити', danger: true });
     if (!ok) return;
     try {
       await api.delete(`/admin/specializations/${spec.id}`);
-      toast('Specialization deleted', 'info');
+      toast('Спеціалізацію видалено', 'info');
       reload();
     } catch (e) {
       toast(e.message, 'error');
@@ -49,16 +49,16 @@ export default async function adminSpecializations({ navigate }) {
   }
 
   return h('div', { class: 'stack-lg' },
-    pageHeader('Specializations', 'Areas of medical care that patients use to find doctors',
-      button('Add specialization', { onclick: () => edit() }, 'plus')),
+    pageHeader('Спеціалізації', 'Напрями медичної допомоги, за якими пацієнти шукають лікарів',
+      button('Додати спеціалізацію', { onclick: () => edit() }, 'plus')),
     h('section', { class: 'card' }, table([
-      { title: 'Name', render: (s) => h('b', {}, s.name) },
-      { title: 'Description', class: 'col-wide', render: (s) => h('span', { class: 'muted' }, s.description || '—') },
-      { title: 'Doctors', class: 'num', render: (s) => s.doctors_count },
+      { title: 'Назва', render: (s) => h('b', {}, s.name) },
+      { title: 'Опис', class: 'col-wide', render: (s) => h('span', { class: 'muted' }, s.description || '—') },
+      { title: 'Лікарів', class: 'num', render: (s) => s.doctors_count },
       {
         title: '', class: 'col-actions', render: (s) => h('div', { class: 'actions end' },
-          h('button', { type: 'button', class: 'icon-btn', title: 'Edit', onclick: () => edit(s) }, icon('edit', 17)),
-          h('button', { type: 'button', class: 'icon-btn danger', title: 'Delete', onclick: () => remove(s) }, icon('trash', 17))),
+          h('button', { type: 'button', class: 'icon-btn', title: 'Редагувати', onclick: () => edit(s) }, icon('edit', 17)),
+          h('button', { type: 'button', class: 'icon-btn danger', title: 'Видалити', onclick: () => remove(s) }, icon('trash', 17))),
       },
-    ], items, { empty: 'No specializations yet', emptyIcon: 'tag' })));
+    ], items, { empty: 'Спеціалізацій ще немає', emptyIcon: 'tag' })));
 }

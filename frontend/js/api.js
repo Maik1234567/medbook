@@ -44,7 +44,7 @@ export class ApiClient {
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
-      throw new ApiError(0, 'network_error', 'Cannot connect to the server. Check that the backend is running.');
+      throw new ApiError(0, 'network_error', "Немає з'єднання з сервером. Перевірте, чи запущено бекенд.");
     }
 
     if (response.status === 204) return null;
@@ -64,7 +64,7 @@ export class ApiClient {
       throw new ApiError(
         response.status,
         error.code || 'http_error',
-        error.message || `Server error (${response.status})`,
+        error.message || `Помилка сервера (${response.status})`,
         error.details || {},
       );
     }
@@ -82,9 +82,9 @@ export class ApiClient {
     try {
       response = await fetch(this.buildUrl(path, query), { headers: this.headers(false, '*/*') });
     } catch {
-      throw new ApiError(0, 'network_error', 'Cannot connect to the server.');
+      throw new ApiError(0, 'network_error', "Немає з'єднання з сервером.");
     }
-    if (!response.ok) throw new ApiError(response.status, 'download_failed', 'Could not download the file');
+    if (!response.ok) throw new ApiError(response.status, 'download_failed', 'Не вдалося завантажити файл');
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

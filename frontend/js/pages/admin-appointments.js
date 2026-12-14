@@ -11,9 +11,9 @@ export default async function adminAppointments() {
   const counter = h('span', { class: 'muted' });
 
   const statusSel = h('select', { class: 'input', onchange: () => { filters.status = statusSel.value; load(); } },
-    h('option', { value: '' }, 'All statuses'), Object.entries(STATUS_LABELS).map(([k, v]) => h('option', { value: k }, v)));
+    h('option', { value: '' }, 'Усі статуси'), Object.entries(STATUS_LABELS).map(([k, v]) => h('option', { value: k }, v)));
   const doctorSel = h('select', { class: 'input', onchange: () => { filters.doctor_id = doctorSel.value; load(); } },
-    h('option', { value: '' }, 'All doctors'), doctors.map((d) => h('option', { value: String(d.id) }, `${d.full_name} (${d.specialization_name})`)));
+    h('option', { value: '' }, 'Усі лікарі'), doctors.map((d) => h('option', { value: String(d.id) }, `${d.full_name} (${d.specialization_name})`)));
   const fromInput = h('input', { type: 'date', class: 'input', value: filters.from, onchange: () => { filters.from = fromInput.value; load(); } });
   const toInput = h('input', { type: 'date', class: 'input', value: filters.to, onchange: () => { filters.to = toInput.value; load(); } });
 
@@ -21,15 +21,15 @@ export default async function adminAppointments() {
     setChildren(holder, loader());
     try {
       const items = (await api.get('/admin/appointments', filters)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-      counter.textContent = `Appointments: ${items.length}`;
+      counter.textContent = `Записів: ${items.length}`;
       setChildren(holder, table([
-        { title: 'Date and time', render: (a) => h('div', {}, h('b', {}, fmtDate(a.starts_at)), h('div', { class: 'muted small nowrap' }, `${fmtTime(a.starts_at)}–${fmtTime(a.ends_at)}`)) },
-        { title: 'Patient', render: (a) => h('div', {}, h('div', {}, a.patient_name), h('div', { class: 'muted small' }, a.patient_phone || '')) },
-        { title: 'Doctor', render: (a) => h('div', {}, h('div', {}, a.doctor_name), h('div', { class: 'muted small' }, `${a.specialization_name}${a.room ? ` · room ${a.room}` : ''}`)) },
-        { title: 'Reason', render: (a) => h('span', { class: 'clamp-2' }, a.reason || '—') },
-        { title: 'Status', render: (a) => statusBadge(a.status) },
-        { title: 'Actions', class: 'col-actions', render: (a) => appointmentActions(a, { onChange: load }) || h('span', { class: 'muted small' }, '—') },
-      ], items, { empty: 'No appointments match the selected filters', emptyIcon: 'calendar', pageSize: 25 }));
+        { title: 'Дата і час', render: (a) => h('div', {}, h('b', {}, fmtDate(a.starts_at)), h('div', { class: 'muted small nowrap' }, `${fmtTime(a.starts_at)}–${fmtTime(a.ends_at)}`)) },
+        { title: 'Пацієнт', render: (a) => h('div', {}, h('div', {}, a.patient_name), h('div', { class: 'muted small' }, a.patient_phone || '')) },
+        { title: 'Лікар', render: (a) => h('div', {}, h('div', {}, a.doctor_name), h('div', { class: 'muted small' }, `${a.specialization_name}${a.room ? ` · каб. ${a.room}` : ''}`)) },
+        { title: 'Причина', render: (a) => h('span', { class: 'clamp-2' }, a.reason || '—') },
+        { title: 'Статус', render: (a) => statusBadge(a.status) },
+        { title: 'Дії', class: 'col-actions', render: (a) => appointmentActions(a, { onChange: load }) || h('span', { class: 'muted small' }, '—') },
+      ], items, { empty: 'За обраними фільтрами записів немає', emptyIcon: 'calendar', pageSize: 25 }));
     } catch (e) {
       setChildren(holder, errorBox(e));
     }
@@ -38,27 +38,27 @@ export default async function adminAppointments() {
   function newAppointment() {
     const activeDoctors = doctors.filter((d) => d.is_active);
     const activePatients = patients.filter((p) => p.is_active);
-    const patientSel = h('select', { class: 'input' }, h('option', { value: '' }, '— select a patient —'), activePatients.map((p) => h('option', { value: String(p.id) }, `${p.full_name} · ${p.phone || p.email}`)));
-    const docSel = h('select', { class: 'input' }, h('option', { value: '' }, '— select a doctor —'), activeDoctors.map((d) => h('option', { value: String(d.id) }, `${d.full_name} (${d.specialization_name})`)));
-    const reason = h('textarea', { class: 'input', rows: 2, placeholder: 'Reason for visit' });
-    const pickerBox = h('div', { class: 'picker-box' }, emptyState('Select a doctor to see free times', 'stethoscope'));
-    const chosen = h('div', { class: 'selected-info muted' }, 'No time selected');
+    const patientSel = h('select', { class: 'input' }, h('option', { value: '' }, '— оберіть пацієнта —'), activePatients.map((p) => h('option', { value: String(p.id) }, `${p.full_name} · ${p.phone || p.email}`)));
+    const docSel = h('select', { class: 'input' }, h('option', { value: '' }, '— оберіть лікаря —'), activeDoctors.map((d) => h('option', { value: String(d.id) }, `${d.full_name} (${d.specialization_name})`)));
+    const reason = h('textarea', { class: 'input', rows: 2, placeholder: 'Причина звернення' });
+    const pickerBox = h('div', { class: 'picker-box' }, emptyState('Оберіть лікаря, щоб побачити вільний час', 'stethoscope'));
+    const chosen = h('div', { class: 'selected-info muted' }, 'Час не обрано');
     let picker = null;
     let slot = null;
 
     docSel.addEventListener('change', () => {
       slot = null;
-      chosen.textContent = 'No time selected';
+      chosen.textContent = 'Час не обрано';
       const doctor = activeDoctors.find((d) => String(d.id) === docSel.value);
       if (!doctor) {
-        setChildren(pickerBox, emptyState('Select a doctor to see free times', 'stethoscope'));
+        setChildren(pickerBox, emptyState('Оберіть лікаря, щоб побачити вільний час', 'stethoscope'));
         return;
       }
       picker = slotPicker({
         doctor,
         onSelect: (s) => {
           slot = s;
-          chosen.textContent = s ? `Selected: ${fmtDateLong(s.start)}, ${fmtTime(s.start)}–${fmtTime(s.end)}` : 'No time selected';
+          chosen.textContent = s ? `Обрано: ${fmtDateLong(s.start)}, ${fmtTime(s.start)}–${fmtTime(s.end)}` : 'Час не обрано';
           chosen.classList.toggle('muted', !s);
         },
       });
@@ -66,29 +66,29 @@ export default async function adminAppointments() {
     });
 
     openModal({
-      title: 'New appointment',
+      title: 'Новий запис на прийом',
       size: 'lg',
       body: h('div', { class: 'stack' },
         h('div', { class: 'form-grid' },
-          h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Patient'), patientSel),
-          h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Doctor'), docSel)),
+          h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Пацієнт'), patientSel),
+          h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Лікар'), docSel)),
         pickerBox,
         chosen,
-        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Reason for visit'), reason)),
+        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Причина звернення'), reason)),
       actions: [
-        { label: 'Cancel', variant: 'btn-ghost' },
+        { label: 'Скасувати', variant: 'btn-ghost' },
         {
-          label: 'Create appointment',
+          label: 'Створити запис',
           onClick: async () => {
             if (!patientSel.value || !docSel.value || !slot) {
-              toast('Select a patient, a doctor and a time', 'error');
+              toast('Оберіть пацієнта, лікаря та час', 'error');
               return false;
             }
             try {
               await api.post('/appointments', {
                 patient_id: Number(patientSel.value), doctor_id: Number(docSel.value), starts_at: slot.start, reason: reason.value.trim() || null,
               });
-              toast('Appointment created, confirmation sent to the patient');
+              toast('Запис створено, пацієнту надіслано підтвердження');
               load();
               return true;
             } catch (e) {
@@ -105,13 +105,13 @@ export default async function adminAppointments() {
   load();
 
   return h('div', { class: 'stack-lg' },
-    pageHeader('Appointments', 'Manage the clinic schedule', button('New appointment', { onclick: newAppointment }, 'plus')),
+    pageHeader('Записи на прийом', 'Керування розкладом клініки', button('Новий запис', { onclick: newAppointment }, 'plus')),
     h('section', { class: 'card' },
       h('div', { class: 'filters' },
-        h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'Status'), statusSel),
-        h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'Doctor'), doctorSel),
-        h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'From'), fromInput),
-        h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'To'), toInput),
-        h('div', { class: 'filters-end' }, counter, h('button', { type: 'button', class: 'icon-btn', title: 'Refresh', onclick: load }, icon('refresh', 18)))),
+        h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'Статус'), statusSel),
+        h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'Лікар'), doctorSel),
+        h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'З'), fromInput),
+        h('label', { class: 'field inline' }, h('span', { class: 'field-label' }, 'По'), toInput),
+        h('div', { class: 'filters-end' }, counter, h('button', { type: 'button', class: 'icon-btn', title: 'Оновити', onclick: load }, icon('refresh', 18)))),
       holder));
 }

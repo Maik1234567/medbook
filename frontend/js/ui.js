@@ -57,32 +57,32 @@ export function debounce(fn, ms = 300) {
 
 
 export const STATUS_LABELS = {
-  scheduled: 'Scheduled',
-  confirmed: 'Confirmed',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-  no_show: 'No-show',
+  scheduled: 'Заплановано',
+  confirmed: 'Підтверджено',
+  completed: 'Відбувся',
+  cancelled: 'Скасовано',
+  no_show: "Не з'явився",
 };
 
-export const CHANNEL_LABELS = { email: 'Email', sms: 'SMS', in_app: 'In-app' };
+export const CHANNEL_LABELS = { email: 'Email', sms: 'SMS', in_app: 'У кабінеті' };
 export const CHANNEL_ICONS = { email: 'mail', sms: 'sms', in_app: 'bell' };
-export const PREFERRED_CHANNEL_LABELS = { email: 'Email', sms: 'SMS', both: 'Email and SMS' };
-export const ROLE_LABELS = { patient: 'Patient', doctor: 'Doctor', admin: 'Administrator', guest: 'Guest' };
+export const PREFERRED_CHANNEL_LABELS = { email: 'Email', sms: 'SMS', both: 'Email і SMS' };
+export const ROLE_LABELS = { patient: 'Пацієнт', doctor: 'Лікар', admin: 'Адміністратор', guest: 'Гість' };
 
 export const EVENT_LABELS = {
-  appointment_booked: 'New appointment',
-  appointment_cancelled: 'Appointment cancelled',
-  appointment_confirmed: 'Appointment confirmed',
-  appointment_completed: 'Appointment completed',
-  appointment_no_show: 'Patient no-show',
-  appointment_reminder: 'Reminder',
-  appointment_reminder_due: 'Reminder',
-  reminder: 'Reminder',
-  patient_registered: 'Patient registration',
+  appointment_booked: 'Новий запис',
+  appointment_cancelled: 'Скасування запису',
+  appointment_confirmed: 'Підтвердження запису',
+  appointment_completed: 'Прийом завершено',
+  appointment_no_show: 'Неявка пацієнта',
+  appointment_reminder: 'Нагадування',
+  appointment_reminder_due: 'Нагадування',
+  reminder: 'Нагадування',
+  patient_registered: 'Реєстрація пацієнта',
 };
 
-export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-export const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const WEEKDAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', "П'ятниця", 'Субота', 'Неділя'];
+export const WEEKDAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
 export function statusBadge(status) {
   return h('span', { class: `badge badge-${status}` }, h('span', { class: 'dot' }), STATUS_LABELS[status] || status);
@@ -94,8 +94,8 @@ export function channelBadge(channel) {
 
 export function activeBadge(isActive) {
   return isActive
-    ? h('span', { class: 'badge badge-active' }, h('span', { class: 'dot' }), 'Active')
-    : h('span', { class: 'badge badge-inactive' }, h('span', { class: 'dot' }), 'Inactive');
+    ? h('span', { class: 'badge badge-active' }, h('span', { class: 'dot' }), 'Активний')
+    : h('span', { class: 'badge badge-inactive' }, h('span', { class: 'dot' }), 'Неактивний');
 }
 
 
@@ -123,11 +123,11 @@ export function apiWeekday(date) {
   return (date.getDay() + 6) % 7;
 }
 
-const fmtLong = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const fmtDayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
-const fmtMonthShort = new Intl.DateTimeFormat('en-GB', { month: 'short' });
-const fmtWeekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
-const fmtShort = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const fmtLong = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtDayMonth = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long' });
+const fmtMonthShort = new Intl.DateTimeFormat('uk-UA', { month: 'short' });
+const fmtWeekday = new Intl.DateTimeFormat('uk-UA', { weekday: 'long' });
+const fmtShort = new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 export function fmtDate(value) {
   const d = parseLocal(value);
@@ -165,14 +165,19 @@ export function relativeDay(value) {
   if (!d) return '';
   const today = parseLocal(toISODate(new Date()));
   const diff = Math.round((parseLocal(toISODate(d)) - today) / 86400000);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Tomorrow';
-  if (diff === -1) return 'Yesterday';
+  if (diff === 0) return 'Сьогодні';
+  if (diff === 1) return 'Завтра';
+  if (diff === -1) return 'Вчора';
   return fmtWeekdayStr(d);
 }
 
 export function plural(n, forms) {
-  return Math.abs(n) === 1 ? forms[0] : forms[1];
+  const abs = Math.abs(n) % 100;
+  const last = abs % 10;
+  if (abs > 10 && abs < 20) return forms[2];
+  if (last > 1 && last < 5) return forms[1];
+  if (last === 1) return forms[0];
+  return forms[2];
 }
 
 
@@ -190,7 +195,7 @@ export function avatar(name, size = 'md') {
   return h('span', { class: `avatar avatar-${size}`, style: { background: color }, 'aria-hidden': 'true' }, initials(name));
 }
 
-export function loader(text = 'Loading…') {
+export function loader(text = 'Завантаження…') {
   return h('div', { class: 'loader' }, h('span', { class: 'spinner' }), h('span', {}, text));
 }
 
@@ -199,7 +204,7 @@ export function emptyState(text, iconName = 'inbox', action = null) {
 }
 
 export function errorBox(error) {
-  return h('div', { class: 'alert alert-error' }, icon('alert', 18), h('span', {}, error?.message || 'Something went wrong'));
+  return h('div', { class: 'alert alert-error' }, icon('alert', 18), h('span', {}, error?.message || 'Сталася помилка'));
 }
 
 export function pageHeader(title, subtitle, ...actions) {
@@ -239,7 +244,7 @@ export function tabs(items, active, onChange) {
   return bar;
 }
 
-export function table(columns, rows, { empty = 'No data', emptyIcon = 'inbox', pageSize = 0 } = {}) {
+export function table(columns, rows, { empty = 'Даних немає', emptyIcon = 'inbox', pageSize = 0 } = {}) {
   if (!rows.length) return emptyState(empty, emptyIcon);
   const renderRow = (row) => h('tr', {}, columns.map((c) => h('td', { class: c.class || '' }, c.render ? c.render(row) : (row[c.key] ?? '—'))));
   const step = pageSize > 0 ? pageSize : rows.length;
@@ -258,7 +263,7 @@ export function table(columns, rows, { empty = 'No data', emptyIcon = 'inbox', p
           shown += next.length;
           renderMore();
         },
-      }, `Show more (${left} left)`)
+      }, `Показати ще (залишилось ${left})`)
       : '');
     more.hidden = left <= 0;
   };
@@ -311,7 +316,7 @@ export function openModal({ title, body, actions = [], size = 'md', onClose } = 
     return btn;
   }));
   const dialog = h('div', { class: `modal modal-${size}`, role: 'dialog', 'aria-modal': 'true' },
-    h('div', { class: 'modal-header' }, h('h2', {}, title), h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', onclick: close }, icon('x', 18))),
+    h('div', { class: 'modal-header' }, h('h2', {}, title), h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Закрити', onclick: close }, icon('x', 18))),
     h('div', { class: 'modal-body' }, body),
     actions.length ? footer : null);
   const overlay = h('div', { class: 'modal-overlay', onmousedown: (e) => { if (e.target === overlay) close(); } }, dialog);
@@ -323,7 +328,7 @@ export function openModal({ title, body, actions = [], size = 'md', onClose } = 
   return { close, dialog };
 }
 
-export function confirmDialog({ title = 'Confirmation', message, confirmText = 'Confirm', cancelText = 'Cancel', danger = false }) {
+export function confirmDialog({ title = 'Підтвердження', message, confirmText = 'Підтвердити', cancelText = 'Скасувати', danger = false }) {
   return new Promise((resolve) => {
     let answered = false;
     openModal({
@@ -339,7 +344,7 @@ export function confirmDialog({ title = 'Confirmation', message, confirmText = '
   });
 }
 
-export function promptDialog({ title, message, label, placeholder = '', confirmText = 'Save', danger = false, multiline = false, required = false }) {
+export function promptDialog({ title, message, label, placeholder = '', confirmText = 'Зберегти', danger = false, multiline = false, required = false }) {
   return new Promise((resolve) => {
     let answered = false;
     const control = multiline
@@ -351,13 +356,13 @@ export function promptDialog({ title, message, label, placeholder = '', confirmT
       body: h('div', { class: 'stack' }, message ? h('p', { class: 'dialog-text' }, message) : null, field(label, control), err),
       onClose: () => { if (!answered) resolve(false); },
       actions: [
-        { label: 'Cancel', variant: 'btn-ghost', onClick: () => { answered = true; resolve(false); } },
+        { label: 'Скасувати', variant: 'btn-ghost', onClick: () => { answered = true; resolve(false); } },
         {
           label: confirmText,
           variant: danger ? 'btn-danger' : 'btn-primary',
           onClick: () => {
             const value = control.value.trim();
-            if (required && !value) { err.textContent = 'Please fill in this field'; return false; }
+            if (required && !value) { err.textContent = 'Заповніть це поле'; return false; }
             answered = true;
             resolve(value);
             return true;

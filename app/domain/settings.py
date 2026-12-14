@@ -12,7 +12,7 @@ class ClinicSettings:
     cancel_min_hours: int = 2
     clinic_name: str = "MedBook"
     clinic_phone: str = "+380 32 000 00 00"
-    clinic_address: str = "12 Stepana Bandery St, Lviv"
+    clinic_address: str = "м. Львів, вул. Степана Бандери, 12"
 
     def to_dict(self) -> dict:
         return asdict(self)

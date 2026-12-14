@@ -10,7 +10,7 @@ def error_code(resp):
 
 def test_register_login_and_me(client, world):
     resp = client.post("/api/v1/auth/register", json={
-        "full_name": "New Patient", "email": "new@test.ua", "phone": "+380671112233",
+        "full_name": "Новий Пацієнт", "email": "new@test.ua", "phone": "+380671112233",
         "birth_date": "2000-02-02", "password": "qwerty1"})
     assert resp.status_code == 201
     token = resp.get_json()["token"]
@@ -25,7 +25,7 @@ def test_register_validation_and_duplicates(client, world):
     assert bad.status_code == 400 and error_code(bad) == "validation_error"
     assert "email" in bad.get_json()["error"]["details"]["fields"]
     dup = client.post("/api/v1/auth/register", json={
-        "full_name": "Duplicate", "email": "PAT@test.ua", "phone": "+380671112233", "password": "qwerty1"})
+        "full_name": "Дублікат", "email": "PAT@test.ua", "phone": "+380671112233", "password": "qwerty1"})
     assert dup.status_code == 409
 
 
@@ -43,7 +43,7 @@ def test_requires_auth_and_roles(client, world, login):
 
 
 def test_public_catalog(client, world):
-    doctors = client.get("/api/v1/doctors?q=Test").get_json()
+    doctors = client.get("/api/v1/doctors?q=Тест").get_json()
     assert doctors[0]["working_hours"][0] == {"weekday": 0, "start": "09:00", "end": "12:00"}
     slots = client.get(f"/api/v1/doctors/{world['doctor'].id}/slots?date=2026-12-08").get_json()
     assert len(slots["slots"]) == 6 and all(s["available"] for s in slots["slots"])
@@ -53,7 +53,7 @@ def test_public_catalog(client, world):
 def test_full_booking_flow(client, world, login, clock):
     patient, doctor = login("pat@test.ua"), login("doc@test.ua")
     created = client.post("/api/v1/appointments", headers=patient,
-                          json={"doctor_id": world["doctor"].id, "starts_at": "2026-12-07T10:00", "reason": "Check-up"})
+                          json={"doctor_id": world["doctor"].id, "starts_at": "2026-12-07T10:00", "reason": "Огляд"})
     assert created.status_code == 201
     appt = created.get_json()
     assert appt["status"] == "scheduled" and appt["allowed_actions"] == ["cancel"]
@@ -65,11 +65,11 @@ def test_full_booking_flow(client, world, login, clock):
     schedule = client.get("/api/v1/me/appointments?date=2026-12-07", headers=doctor).get_json()
     assert [a["id"] for a in schedule] == [appt["id"]]
 
-    done = client.post(f"/api/v1/appointments/{appt['id']}/complete", headers=doctor, json={"notes": "Healthy"})
+    done = client.post(f"/api/v1/appointments/{appt['id']}/complete", headers=doctor, json={"notes": "Здоровий"})
     assert done.get_json()["status"] == "completed"
 
     history = client.get("/api/v1/me/appointments?scope=all", headers=patient).get_json()
-    assert history[0]["doctor_notes"] == "Healthy" and history[0]["allowed_actions"] == []
+    assert history[0]["doctor_notes"] == "Здоровий" and history[0]["allowed_actions"] == []
 
     again = client.post(f"/api/v1/appointments/{appt['id']}/cancel", headers=patient)
     assert again.status_code == 409 and error_code(again) == "invalid_transition"
@@ -94,9 +94,9 @@ def test_admin_books_for_patient_and_manages_catalog(client, world, login):
         "doctor_id": world["doctor"].id, "patient_id": world["other"].id, "starts_at": "2026-12-09T11:30"})
     assert appt.status_code == 201 and appt.get_json()["patient_id"] == world["other"].id
 
-    spec = client.post("/api/v1/admin/specializations", headers=admin, json={"name": "Cardiologist"}).get_json()
+    spec = client.post("/api/v1/admin/specializations", headers=admin, json={"name": "Кардіолог"}).get_json()
     doc = client.post("/api/v1/admin/doctors", headers=admin, json={
-        "full_name": "New Doctor", "email": "new.doc@test.ua", "password": "doctor1",
+        "full_name": "Новий Лікар", "email": "new.doc@test.ua", "password": "doctor1",
         "specialization_id": spec["id"], "slot_minutes": 20,
         "working_hours": [{"weekday": 1, "start": "10:00", "end": "12:00"}]})
     assert doc.status_code == 201 and doc.get_json()["working_hours"][0]["weekday"] == 1
@@ -116,11 +116,11 @@ def test_admin_books_for_patient_and_manages_catalog(client, world, login):
 
 def test_admin_settings_and_reports(client, world, login):
     admin = login("admin@test.ua")
-    s = client.put("/api/v1/admin/settings", headers=admin, json={"cancel_min_hours": 6, "clinic_name": "Clinic"})
+    s = client.put("/api/v1/admin/settings", headers=admin, json={"cancel_min_hours": 6, "clinic_name": "Клініка"})
     assert s.get_json()["cancel_min_hours"] == 6
-    assert client.get("/api/v1/clinic").get_json()["clinic_name"] == "Clinic"
+    assert client.get("/api/v1/clinic").get_json()["clinic_name"] == "Клініка"
     rep = client.get("/api/v1/reports/appointments-count?from=2026-12-01&to=2026-12-07&group_by=month", headers=admin)
-    assert rep.status_code == 200 and rep.get_json()["rows"][0]["label"] == "Dec 2026"
+    assert rep.status_code == 200 and rep.get_json()["rows"][0]["label"] == "гру 2026"
     csv = client.get("/api/v1/reports/new-patients?format=csv", headers=admin)
     assert csv.headers["Content-Type"].startswith("text/csv")
     assert client.get("/api/v1/reports/unknown", headers=admin).status_code == 404
@@ -145,13 +145,13 @@ def test_token_expires_by_application_clock(client, world, login, clock):
     assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
     clock.moment = clock.moment + timedelta(hours=9)
     resp = client.get("/api/v1/auth/me", headers=headers)
-    assert resp.status_code == 401 and "session has expired" in resp.get_json()["error"]["message"]
+    assert resp.status_code == 401 and "Сесія завершилась" in resp.get_json()["error"]["message"]
 
 
 def test_admin_registers_and_edits_patient(client, world, login):
     admin = login("admin@test.ua")
     created = client.post("/api/v1/admin/patients", headers=admin, json={
-        "full_name": "Phone Patient", "email": "phone@test.ua", "phone": "+380631112233"})
+        "full_name": "Телефонний Пацієнт", "email": "phone@test.ua", "phone": "+380631112233"})
     assert created.status_code == 201
     body = created.get_json()
     assert body["preferred_channel"] == "sms" and len(body["temporary_password"]) >= 6
@@ -161,5 +161,5 @@ def test_admin_registers_and_edits_patient(client, world, login):
                          json={"phone": "+380671234567", "birth_date": "1985-03-03"}).get_json()
     assert updated["phone"] == "+380671234567" and updated["birth_date"] == "1985-03-03"
     dup = client.post("/api/v1/admin/patients", headers=admin, json={
-        "full_name": "Double", "email": "pat@test.ua", "phone": "+380631112233"})
+        "full_name": "Дубль", "email": "pat@test.ua", "phone": "+380631112233"})
     assert dup.status_code == 409

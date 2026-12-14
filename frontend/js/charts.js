@@ -47,7 +47,7 @@ function legend(series, x, y) {
 function emptyChart() {
   const div = document.createElement('div');
   div.className = 'chart-empty';
-  div.textContent = 'No data for the selected period';
+  div.textContent = 'Немає даних за обраний період';
   return div;
 }
 

@@ -71,9 +71,9 @@ class AppointmentBuilder:
         missing = [name for name, value in (("patient", self._patient_id), ("doctor", self._doctor_id),
                                             ("starts_at", self._starts_at)) if value is None]
         if missing:
-            raise ValidationError("Incomplete appointment data", {"missing": missing})
+            raise ValidationError("Неповні дані запису", {"missing": missing})
         if len(self._reason) > MAX_REASON_LEN:
-            raise ValidationError(f"Reason for visit is too long (max {MAX_REASON_LEN} characters)")
+            raise ValidationError(f"Причина звернення задовга (макс. {MAX_REASON_LEN} символів)")
         assert self._starts_at is not None
         created = self._created_at or datetime.now().replace(microsecond=0)
         return Appointment(

@@ -36,6 +36,7 @@ class Config:
     SMTP_PORT = int(os.environ.get("MEDBOOK_SMTP_PORT", "587"))
     SMTP_USER = os.environ.get("MEDBOOK_SMTP_USER", "")
     SMTP_PASSWORD = os.environ.get("MEDBOOK_SMTP_PASSWORD", "")
+    DEMO_EMAIL_DOMAINS = os.environ.get("MEDBOOK_DEMO_EMAIL_DOMAINS", "example.com,medbook.ua")
     FRONTEND_DIR = str(BASE_DIR / "frontend")
     TESTING = False
 

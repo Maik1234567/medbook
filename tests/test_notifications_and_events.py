@@ -12,6 +12,7 @@ from app.infrastructure.database import Database
 from app.notifications.adapters import EmailNotifierAdapter, SmsNotifierAdapter
 from app.notifications.decorators import (LoggingNotifierDecorator, PersistingNotifierDecorator,
                                           RetryNotifierDecorator)
+from app.notifications.gateways import RoutingEmailClient
 from app.notifications.notifier import DeliveryResult, Notifier
 
 MSG = Message(user_id=1, subject="Тема", body="Текст", event="test", email="a@b.ua", phone="067 123 45 67")
@@ -78,6 +79,15 @@ def test_email_adapter_translates_message_to_smtp_call():
     assert result.success and result.recipient == "a@b.ua"
     _, to, raw = smtp.sent[0]
     assert to == ["a@b.ua"] and "Subject:" in raw
+
+
+def test_routing_client_keeps_demo_addresses_out_of_real_smtp():
+    real, outbox = FakeSmtp(), FakeSmtp()
+    client = RoutingEmailClient(real, outbox, ["example.com", "medbook.ua"])
+    client.sendmail("x@medbook.ua", ["patient001@example.com"], "m1")
+    client.sendmail("x@medbook.ua", ["Someone@Gmail.com"], "m2")
+    assert [s[1] for s in outbox.sent] == [["patient001@example.com"]]
+    assert [s[1] for s in real.sent] == [["Someone@Gmail.com"]]
 
 
 def test_sms_adapter_normalizes_phone_and_builds_payload():

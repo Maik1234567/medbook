@@ -47,6 +47,33 @@ class OutboxEmailClient:
         return {}
 
 
+class RoutingEmailClient:
+    """Sends through real SMTP only to real addresses; demo domains go to the outbox.
+
+    Seeded patients have made-up addresses (patient001@example.com etc.). With a
+    real SMTP server configured, reminders for them would go to non-existent
+    mailboxes and bounce, so mail to MEDBOOK_DEMO_EMAIL_DOMAINS is still written
+    to files and everything else is sent through SMTP.
+    """
+
+    def __init__(self, real: EmailClient, fallback: EmailClient, demo_domains: list[str]) -> None:
+        self._real, self._fallback = real, fallback
+        self._demo = {d.strip().lower() for d in demo_domains if d.strip()}
+
+    def is_demo(self, address: str) -> bool:
+        return address.rsplit("@", 1)[-1].strip(" >").lower() in self._demo
+
+    def sendmail(self, from_addr: str, to_addrs: list[str], msg: str) -> dict:
+        demo = [a for a in to_addrs if self.is_demo(a)]
+        real = [a for a in to_addrs if not self.is_demo(a)]
+        refused: dict = {}
+        if demo:
+            refused.update(self._fallback.sendmail(from_addr, demo, msg) or {})
+        if real:
+            refused.update(self._real.sendmail(from_addr, real, msg) or {})
+        return refused
+
+
 class SmsGatewayClient:
     """Emulates an SMS provider's HTTP API (request format as in TurboSMS)."""
 

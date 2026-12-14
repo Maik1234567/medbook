@@ -19,7 +19,7 @@ from app.infrastructure.repositories import (AppointmentRepository, AuditLogRepo
                                              SpecializationRepository, UserRepository)
 from app.notifications.factory import (EmailNotifierCreator, InAppNotifierCreator, NotifierFactory,
                                        SmsNotifierCreator)
-from app.notifications.gateways import OutboxEmailClient, SmsGatewayClient, SmtpEmailClient
+from app.notifications.gateways import OutboxEmailClient, RoutingEmailClient, SmsGatewayClient, SmtpEmailClient
 from app.services.accounts import AuthService, PasswordHasher, ProfileService, TokenService
 from app.services.admin import ClinicAdminService
 from app.services.booking import AppointmentPolicy, BookingFacade, SlotService, build_booking_chain
@@ -69,9 +69,12 @@ def build_container(config: Mapping[str, Any], clock: Optional[Clock] = None) ->
     audit = AuditLogRepository(db)
     settings = SettingsRepository(db)
 
-    email_client = (SmtpEmailClient(config["SMTP_HOST"], config["SMTP_PORT"], config["SMTP_USER"],
-                                    config["SMTP_PASSWORD"])
-                    if config.get("SMTP_HOST") else OutboxEmailClient(config["OUTBOX_DIR"]))
+    outbox = OutboxEmailClient(config["OUTBOX_DIR"])
+    email_client = outbox
+    if config.get("SMTP_HOST"):
+        smtp = SmtpEmailClient(config["SMTP_HOST"], config["SMTP_PORT"], config["SMTP_USER"], config["SMTP_PASSWORD"])
+        demo_domains = config.get("DEMO_EMAIL_DOMAINS", "example.com,medbook.ua").split(",")
+        email_client = RoutingEmailClient(smtp, outbox, demo_domains)
     factory = NotifierFactory()
     factory.register(NotificationChannel.EMAIL, EmailNotifierCreator(notifications, clock, email_client))
     factory.register(NotificationChannel.SMS,

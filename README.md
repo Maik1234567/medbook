@@ -45,7 +45,7 @@ MedBook — веб-застосунок для онлайн-запису пац�
 | Бекенд | Python 3.10+, Flask 3 (REST API, Blueprints), pydantic 2 (валідація DTO), PyJWT (автентифікація), Werkzeug (хешування паролів PBKDF2) |
 | База даних | SQLite 3 (зовнішні ключі, частковий унікальний індекс від подвійного бронювання, WAL) |
 | Фронтенд | HTML5, CSS3, JavaScript (ES-модулі), власні SVG-графіки — без фреймворків і збирання |
-| Тести | pytest (54 тести: модульні для патернів + інтеграційні для REST API) |
+| Тести | pytest (55 тестів: модульні для патернів + інтеграційні для REST API) |
 | CI | GitHub Actions (pytest на Python 3.10 і 3.12) |
 | Документація | Graphviz, Mermaid, matplotlib (UML-діаграми) |
 
@@ -105,6 +105,7 @@ FLASK_DEBUG=1 python run.py              # режим розробки з авт
 | `MEDBOOK_DATABASE` | `instance/medbook.db` | шлях до файлу SQLite |
 | `MEDBOOK_REMINDER_INTERVAL` | `300` | як часто (с) фоновий планувальник перевіряє нагадування; `0` — вимкнути |
 | `MEDBOOK_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD` | — | реальний SMTP для e-mail; без нього листи зберігаються в `instance/outbox/email/*.eml` |
+| `MEDBOOK_DEMO_EMAIL_DOMAINS` | `example.com,medbook.ua` | листи на ці домени (вигадані адреси демо-даних) не йдуть у SMTP, а зберігаються в outbox — щоб не розсилати їх на неіснуючі адреси |
 
 SMS-провайдер у навчальному проєкті емулюється (незалежно від SMTP): запити до нього записуються в `instance/outbox/sms.log`. Для реальних SMS достатньо написати адаптер до API провайдера.
 
